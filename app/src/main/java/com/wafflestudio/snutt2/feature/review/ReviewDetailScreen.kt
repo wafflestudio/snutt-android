@@ -46,6 +46,7 @@ import com.wafflestudio.snutt2.ui.theme.SNUTTTypography
 fun ReviewDetailRoute(
     onNavigateBack: () -> Unit,
     onNavigateWrite: () -> Unit,
+    modifier: Modifier = Modifier.fillMaxHeight(0.95f),
 ) {
     ReviewDetailScreen(
         course = null,
@@ -57,7 +58,7 @@ fun ReviewDetailRoute(
         onLikeClick = {},
         onMoreClick = {},
         highlightedReviewId = null,
-        modifier = Modifier.fillMaxHeight(0.95f),
+        modifier = modifier,
     )
 }
 

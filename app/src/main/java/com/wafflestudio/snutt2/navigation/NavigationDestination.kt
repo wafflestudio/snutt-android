@@ -173,6 +173,9 @@ sealed interface NavigationDestination {
     ) : NavigationDestination
 
     @Serializable
+    data class ReviewPage(val reviewId: String) : NavigationDestination
+
+    @Serializable
     data object ReviewSearch : NavigationDestination
 
     @Serializable

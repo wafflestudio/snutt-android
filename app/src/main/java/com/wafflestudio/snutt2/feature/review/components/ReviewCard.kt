@@ -48,7 +48,7 @@ fun ReviewCard(
                 maxLines = 1,
             )
         }
-        Column {
+        Column(modifier = Modifier.fillMaxWidth()) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 ReviewStarRating(rating = rating, onRatingChange = null, starSize = 16.dp)
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

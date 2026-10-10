@@ -8,8 +8,10 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.navigation.bottomSheet
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.IntOffset
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
@@ -128,7 +130,7 @@ internal fun NavGraphBuilder.buildRootNavGraph(
             onNavigateReviewSearch = { navController.navigate(NavigationDestination.ReviewSearch) },
             onNavigateReviewAll = { navController.navigate(NavigationDestination.ReviewAll) },
             onNavigateReviewMy = { navController.navigate(NavigationDestination.ReviewMy) },
-            onNavigateReviewDetail = { reviewId -> navController.navigate(NavigationDestination.Review(reviewId)) },
+            onNavigateReviewDetail = { reviewId -> navController.navigate(NavigationDestination.ReviewPage(reviewId)) },
             onNavigateReviewWrite = { reviewId -> navController.navigate(NavigationDestination.ReviewWrite(reviewId = reviewId)) },
         )
     }
@@ -249,6 +251,17 @@ internal fun NavGraphBuilder.buildRootNavGraph(
             onNavigateWrite = {
                 navController.navigate(NavigationDestination.ReviewWrite(review.reviewId, review.lectureId))
             },
+        )
+    }
+
+    composableAnimated<NavigationDestination.ReviewPage>(scheme) { backStackEntry ->
+        val review = backStackEntry.toRoute<NavigationDestination.ReviewPage>()
+        ReviewDetailRoute(
+            onNavigateBack = { navController.popBackStack() },
+            onNavigateWrite = {
+                navController.navigate(NavigationDestination.ReviewWrite(reviewId = review.reviewId))
+            },
+            modifier = Modifier.fillMaxSize(),
         )
     }
 

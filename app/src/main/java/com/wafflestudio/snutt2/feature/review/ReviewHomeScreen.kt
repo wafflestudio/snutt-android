@@ -110,7 +110,11 @@ fun ReviewHomeScreen(
                     likeCount = review.likeCount.toInt(),
                     liked = review.isLiked,
                     onLikeClick = { onLikeClick(review.id.toString()) },
-                    modifier = Modifier.padding(horizontal = 20.dp).padding(top = 4.dp).clicks { onReviewClick(review.courseId.toString()) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clicks { onReviewClick(review.courseId.toString()) }
+                        .padding(horizontal = 20.dp)
+                        .padding(top = 4.dp),
                 )
                 Spacer(Modifier.height(12.dp))
                 Divider(modifier = Modifier.padding(horizontal = 20.dp), color = SNUTTColors.LineLight, thickness = 0.5.dp)
