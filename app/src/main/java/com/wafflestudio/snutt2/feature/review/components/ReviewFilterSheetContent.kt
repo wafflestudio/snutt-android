@@ -6,18 +6,22 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.Icon
 import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,6 +54,11 @@ fun ReviewFilterSheetContent(
     onApplyClick: () -> Unit,
     onCloseClick: () -> Unit,
 ) {
+    val optionsScrollState = rememberScrollState()
+    LaunchedEffect(selectedCategory) {
+        optionsScrollState.scrollTo(0)
+    }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -67,8 +76,11 @@ fun ReviewFilterSheetContent(
                 )
             }
             Spacer(Modifier.height(16.dp))
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(80.dp)) {
-                Column(modifier = Modifier.width(59.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
+            Row(modifier = Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(80.dp)) {
+                Column(
+                    modifier = Modifier.width(59.dp).fillMaxHeight().verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(22.dp),
+                ) {
                     categories.forEach { category ->
                         Text(
                             text = category,
@@ -81,7 +93,10 @@ fun ReviewFilterSheetContent(
                         )
                     }
                 }
-                Column(verticalArrangement = Arrangement.spacedBy(22.dp)) {
+                Column(
+                    modifier = Modifier.weight(1f).fillMaxHeight().verticalScroll(optionsScrollState),
+                    verticalArrangement = Arrangement.spacedBy(22.dp),
+                ) {
                     options.forEach { option ->
                         Row(
                             verticalAlignment = Alignment.CenterVertically,

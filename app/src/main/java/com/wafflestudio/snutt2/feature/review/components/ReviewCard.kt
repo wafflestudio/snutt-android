@@ -29,6 +29,7 @@ fun ReviewCard(
     liked: Boolean,
     onLikeClick: () -> Unit,
     modifier: Modifier = Modifier,
+    likeEnabled: Boolean = true,
 ) {
     Column(
         modifier = modifier
@@ -68,6 +69,7 @@ fun ReviewCard(
                 count = likeCount,
                 selected = liked,
                 onClick = onLikeClick,
+                enabled = likeEnabled,
                 modifier = Modifier.align(Alignment.End),
             )
         }

@@ -34,6 +34,7 @@ fun ReviewDetailedCard(
     onMoreClick: () -> Unit,
     modifier: Modifier = Modifier,
     showSemester: Boolean = true,
+    likeEnabled: Boolean = true,
 ) {
     Column(
         modifier = modifier
@@ -75,6 +76,7 @@ fun ReviewDetailedCard(
             count = review.likeCount.toInt(),
             selected = review.isLiked,
             onClick = onLikeClick,
+            enabled = likeEnabled,
             modifier = Modifier.align(Alignment.End),
         )
     }

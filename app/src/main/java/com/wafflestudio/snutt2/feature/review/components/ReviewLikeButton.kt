@@ -28,13 +28,14 @@ fun ReviewLikeButton(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     val shape = RoundedCornerShape(20.dp)
     Row(
         modifier = modifier
             .background(SNUTTColors.White900, shape)
             .border(0.5.dp, SNUTTColors.LineDisabled, shape)
-            .clicks(onClick = onClick)
+            .clicks(enabled = enabled, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
         verticalAlignment = Alignment.CenterVertically,
