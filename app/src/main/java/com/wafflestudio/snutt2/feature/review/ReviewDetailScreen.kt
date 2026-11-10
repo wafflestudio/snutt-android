@@ -29,7 +29,7 @@ import com.wafflestudio.snutt2.domain.model.review.ReviewedCourse
 import com.wafflestudio.snutt2.domain.model.review.LectureReview
 import com.wafflestudio.snutt2.feature.review.components.ReviewDetailedCard
 import com.wafflestudio.snutt2.feature.review.components.ReviewEmptyReviewPrompt
-import com.wafflestudio.snutt2.feature.review.components.ReviewSortOrder
+import com.wafflestudio.snutt2.domain.model.review.ReviewOrderBy
 import com.wafflestudio.snutt2.feature.review.components.ReviewSortSelector
 import com.wafflestudio.snutt2.feature.review.components.ReviewStarRating
 import com.wafflestudio.snutt2.feature.review.components.ReviewWriteButton
@@ -51,10 +51,10 @@ fun ReviewDetailRoute(
     ReviewDetailScreen(
         course = null,
         reviews = emptyList(),
-        sortOrder = ReviewSortOrder.RECOMMENDED,
+        orderBy = ReviewOrderBy.RECOMMENDED,
         onBackClick = onNavigateBack,
         onWriteClick = onNavigateWrite,
-        onSortSelected = {},
+        onOrderBySelected = {},
         onLikeClick = {},
         onMoreClick = {},
         highlightedReviewId = null,
@@ -66,10 +66,10 @@ fun ReviewDetailRoute(
 fun ReviewDetailScreen(
     course: ReviewedCourse?,
     reviews: List<LectureReview>,
-    sortOrder: ReviewSortOrder,
+    orderBy: ReviewOrderBy,
     onBackClick: () -> Unit,
     onWriteClick: () -> Unit,
-    onSortSelected: (ReviewSortOrder) -> Unit,
+    onOrderBySelected: (ReviewOrderBy) -> Unit,
     onLikeClick: (String) -> Unit,
     onMoreClick: (String) -> Unit,
     highlightedReviewId: String? = null,
@@ -136,8 +136,8 @@ fun ReviewDetailScreen(
             Divider(thickness = 7.dp, color = SNUTTColors.Gray400)
         }
         ReviewSortSelector(
-            selectedOrder = sortOrder,
-            onOrderSelected = onSortSelected,
+            orderBy = orderBy,
+            onOrderBySelected = onOrderBySelected,
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
         )
         Box(modifier = Modifier.weight(1f)) {
@@ -191,10 +191,10 @@ private fun ReviewDetailScreen_Default() {
         ReviewDetailScreen(
             course = ReviewPreviewData.course,
             reviews = ReviewPreviewData.reviews,
-            sortOrder = ReviewSortOrder.RECOMMENDED,
+            orderBy = ReviewOrderBy.RECOMMENDED,
             onBackClick = {},
             onWriteClick = {},
-            onSortSelected = {},
+            onOrderBySelected = {},
             onLikeClick = {},
             onMoreClick = {},
         )
@@ -208,10 +208,10 @@ private fun ReviewDetailScreen_Submitted() {
         ReviewDetailScreen(
             course = ReviewPreviewData.course,
             reviews = ReviewPreviewData.reviews,
-            sortOrder = ReviewSortOrder.RECOMMENDED,
+            orderBy = ReviewOrderBy.RECOMMENDED,
             onBackClick = {},
             onWriteClick = {},
-            onSortSelected = {},
+            onOrderBySelected = {},
             onLikeClick = {},
             onMoreClick = {},
             highlightedReviewId = ReviewPreviewData.reviews.first().id.toString(),

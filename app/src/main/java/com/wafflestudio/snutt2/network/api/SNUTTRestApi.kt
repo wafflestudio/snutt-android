@@ -576,7 +576,7 @@ interface SNUTTRestApi {
     suspend fun _getCourseReviews(
         @Path("courseId") courseId: Long,
         @Query("cursor") cursor: String? = null,
-        @Query("sort") sort: String? = null,
+        @Query("sort") orderBy: String? = null,
         @Query("year") year: Int? = null,
         @Query("semester") semester: Int? = null,
     ): ReviewWithCourseIdPageDto
@@ -586,7 +586,7 @@ interface SNUTTRestApi {
         @Path("courseId") courseId: Long,
     ): MyCourseReviewsDto
 
-    @GET("/ev/v1/evaluations/me")
+    @GET("/ev/v1/evaluations/users/me")
     suspend fun _getMyReviews(
         @Query("cursor") cursor: String? = null,
     ): ReviewWithCourseBriefPageDto

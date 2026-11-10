@@ -17,7 +17,7 @@ fun ReviewRoute(
         reviewsByCourse = emptyMap(),
         filters = emptyList(),
         semesterTitle = "",
-        sortOrder = com.wafflestudio.snutt2.feature.review.components.ReviewSortOrder.RECOMMENDED,
+        orderBy = com.wafflestudio.snutt2.domain.model.review.ReviewOrderBy.RECOMMENDED,
         bottomBar = bottomBar,
         onSearchClick = onNavigateSearch,
         onFilterClick = {},
@@ -26,7 +26,7 @@ fun ReviewRoute(
         onReviewClick = onNavigateDetail,
         onWriteClick = onNavigateWrite,
         onRemoveFilter = {},
-        onSortSelected = {},
+        onOrderBySelected = {},
         onLikeClick = {},
         onMoreClick = {},
     )

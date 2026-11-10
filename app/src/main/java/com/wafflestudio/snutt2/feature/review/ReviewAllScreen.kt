@@ -23,7 +23,7 @@ import com.wafflestudio.snutt2.domain.model.review.LectureReview
 import com.wafflestudio.snutt2.feature.review.components.ReviewCard
 import com.wafflestudio.snutt2.feature.review.components.ReviewFilterTag
 import com.wafflestudio.snutt2.feature.review.components.ReviewSearchField
-import com.wafflestudio.snutt2.feature.review.components.ReviewSortOrder
+import com.wafflestudio.snutt2.domain.model.review.ReviewOrderBy
 import com.wafflestudio.snutt2.feature.review.components.ReviewSortSelector
 import com.wafflestudio.snutt2.ui.components.compose.CenteredTopBar
 import com.wafflestudio.snutt2.ui.components.compose.clicks
@@ -42,12 +42,12 @@ fun ReviewAllRoute(
     ReviewAllScreen(
         reviews = emptyList(),
         filters = emptyList(),
-        sortOrder = ReviewSortOrder.RECOMMENDED,
+        orderBy = ReviewOrderBy.RECOMMENDED,
         onSearchClick = onNavigateSearch,
         onFilterClick = {},
         onReviewClick = onNavigateDetail,
         onRemoveFilter = {},
-        onSortSelected = {},
+        onOrderBySelected = {},
         onLikeClick = {},
     )
 }
@@ -56,12 +56,12 @@ fun ReviewAllRoute(
 fun ReviewAllScreen(
     reviews: List<LectureReview>,
     filters: List<String>,
-    sortOrder: ReviewSortOrder,
+    orderBy: ReviewOrderBy,
     onSearchClick: () -> Unit,
     onFilterClick: () -> Unit,
     onReviewClick: (String) -> Unit,
     onRemoveFilter: (String) -> Unit,
-    onSortSelected: (ReviewSortOrder) -> Unit,
+    onOrderBySelected: (ReviewOrderBy) -> Unit,
     onLikeClick: (String) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxSize().background(SNUTTColors.White900)) {
@@ -92,7 +92,7 @@ fun ReviewAllScreen(
                 Spacer(Modifier.height(12.dp))
                 Divider(modifier = Modifier.padding(horizontal = 20.dp), thickness = 0.5.dp, color = SNUTTColors.LineLight)
                 Spacer(Modifier.height(16.dp))
-                ReviewSortSelector(sortOrder, onSortSelected, modifier = Modifier.padding(horizontal = 20.dp))
+                ReviewSortSelector(orderBy, onOrderBySelected, modifier = Modifier.padding(horizontal = 20.dp))
                 Spacer(Modifier.height(12.dp))
             }
             items(reviews) { review ->
@@ -122,12 +122,12 @@ private fun ReviewAllScreen_Default() {
         ReviewAllScreen(
             reviews = ReviewPreviewData.reviews + ReviewPreviewData.reviews,
             filters = listOf("1학년", "디자인과", "3학점", "2학점"),
-            sortOrder = ReviewSortOrder.RECOMMENDED,
+            orderBy = ReviewOrderBy.RECOMMENDED,
             onSearchClick = {},
             onFilterClick = {},
             onReviewClick = {},
             onRemoveFilter = {},
-            onSortSelected = {},
+            onOrderBySelected = {},
             onLikeClick = {},
         )
     }

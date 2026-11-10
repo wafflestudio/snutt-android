@@ -33,7 +33,7 @@ import com.wafflestudio.snutt2.feature.review.components.ReviewEmptyCourseCard
 import com.wafflestudio.snutt2.feature.review.components.ReviewFilterTag
 import com.wafflestudio.snutt2.feature.review.components.ReviewLectureListItem
 import com.wafflestudio.snutt2.feature.review.components.ReviewSearchField
-import com.wafflestudio.snutt2.feature.review.components.ReviewSortOrder
+import com.wafflestudio.snutt2.domain.model.review.ReviewOrderBy
 import com.wafflestudio.snutt2.feature.review.components.ReviewSortSelector
 import com.wafflestudio.snutt2.feature.review.components.ReviewWriteButton
 import com.wafflestudio.snutt2.ui.components.compose.CenteredTopBar
@@ -53,7 +53,7 @@ fun ReviewHomeScreen(
     reviewsByCourse: Map<Long, List<LectureReview>>,
     filters: List<String>,
     semesterTitle: String,
-    sortOrder: ReviewSortOrder,
+    orderBy: ReviewOrderBy,
     bottomBar: @Composable () -> Unit,
     onSearchClick: () -> Unit,
     onFilterClick: () -> Unit,
@@ -62,7 +62,7 @@ fun ReviewHomeScreen(
     onReviewClick: (String) -> Unit,
     onWriteClick: (String) -> Unit,
     onRemoveFilter: (String) -> Unit,
-    onSortSelected: (ReviewSortOrder) -> Unit,
+    onOrderBySelected: (ReviewOrderBy) -> Unit,
     onLikeClick: (String) -> Unit,
     onMoreClick: (String) -> Unit,
 ) {
@@ -97,7 +97,7 @@ fun ReviewHomeScreen(
                 Spacer(Modifier.height(12.dp))
                 Divider(modifier = Modifier.padding(horizontal = 20.dp), color = SNUTTColors.LineLight, thickness = 0.5.dp)
                 Spacer(Modifier.height(12.dp))
-                ReviewSortSelector(sortOrder, onOrderSelected = onSortSelected, modifier = Modifier.padding(horizontal = 20.dp))
+                ReviewSortSelector(orderBy, onOrderBySelected = onOrderBySelected, modifier = Modifier.padding(horizontal = 20.dp))
             }
             items(reviews) { review ->
                 Spacer(Modifier.height(12.dp))
@@ -217,7 +217,7 @@ private fun ReviewHomeScreen_Default() {
             ),
             filters = listOf("1학년", "디자인과", "3학점", "2학점"),
             semesterTitle = "25년 2학기 수강한 강의",
-            sortOrder = ReviewSortOrder.RECOMMENDED,
+            orderBy = ReviewOrderBy.RECOMMENDED,
             bottomBar = {},
             onSearchClick = {},
             onFilterClick = {},
@@ -226,7 +226,7 @@ private fun ReviewHomeScreen_Default() {
             onReviewClick = {},
             onWriteClick = {},
             onRemoveFilter = {},
-            onSortSelected = {},
+            onOrderBySelected = {},
             onLikeClick = {},
             onMoreClick = {},
         )

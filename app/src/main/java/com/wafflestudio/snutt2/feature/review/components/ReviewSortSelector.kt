@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.wafflestudio.snutt2.domain.model.review.ReviewOrderBy
 import com.wafflestudio.snutt2.R
 import com.wafflestudio.snutt2.ui.components.compose.clicks
 import com.wafflestudio.snutt2.ui.preview.SnuttPreview
@@ -18,23 +19,18 @@ import com.wafflestudio.snutt2.ui.preview.SnuttPreviewCenteredSurface
 import com.wafflestudio.snutt2.ui.theme.SNUTTColors
 import com.wafflestudio.snutt2.ui.theme.SNUTTTypography
 
-enum class ReviewSortOrder {
-    RECOMMENDED,
-    LATEST,
-}
-
 @Composable
 fun ReviewSortSelector(
-    selectedOrder: ReviewSortOrder,
-    onOrderSelected: (ReviewSortOrder) -> Unit,
+    orderBy: ReviewOrderBy,
+    onOrderBySelected: (ReviewOrderBy) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        ReviewSortOption(stringResource(R.string.review_sort_recommended), selectedOrder == ReviewSortOrder.RECOMMENDED) {
-            onOrderSelected(ReviewSortOrder.RECOMMENDED)
+        ReviewSortOption(stringResource(R.string.review_sort_recommended), orderBy == ReviewOrderBy.RECOMMENDED) {
+            onOrderBySelected(ReviewOrderBy.RECOMMENDED)
         }
-        ReviewSortOption(stringResource(R.string.review_sort_latest), selectedOrder == ReviewSortOrder.LATEST) {
-            onOrderSelected(ReviewSortOrder.LATEST)
+        ReviewSortOption(stringResource(R.string.review_sort_latest), orderBy == ReviewOrderBy.LATEST) {
+            onOrderBySelected(ReviewOrderBy.LATEST)
         }
     }
 }
@@ -68,6 +64,6 @@ private fun ReviewSortOption(label: String, selected: Boolean, onClick: () -> Un
 @Composable
 private fun ReviewSortSelector_Recommended() {
     SnuttPreviewCenteredSurface {
-        ReviewSortSelector(ReviewSortOrder.RECOMMENDED, {})
+        ReviewSortSelector(ReviewOrderBy.RECOMMENDED, {})
     }
 }
