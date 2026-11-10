@@ -214,6 +214,7 @@ private fun HomePageNewScreen(
         )
 
         HomeItem.Review -> ReviewRoute(
+            onNavigateOnboardAsOrigin = onNavigateOnboardAsOrigin,
             bottomBar = bottomBar,
             onNavigateSearch = onNavigateReviewSearch,
             onNavigateAll = onNavigateReviewAll,

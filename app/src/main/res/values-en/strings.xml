@@ -516,4 +516,5 @@
     <!-- Widget -->
     <string name="widget_timetable_login_required">Please sign in</string>
     <string name="widget_timetable_image_description">Timetable preview</string>
+    <string name="review_no_reviews">No reviews yet.</string>
 </resources>

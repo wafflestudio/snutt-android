@@ -1,6 +1,12 @@
 package com.wafflestudio.snutt2.feature.review
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.wafflestudio.snutt2.ui.util.toast
 
 @Composable
 fun ReviewRoute(
@@ -10,14 +16,25 @@ fun ReviewRoute(
     onNavigateMy: () -> Unit,
     onNavigateDetail: (String) -> Unit,
     onNavigateWrite: (String) -> Unit,
+    onNavigateOnboardAsOrigin: () -> Unit,
+    viewModel: ReviewHomeViewModel = hiltViewModel(),
 ) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    LaunchedEffect(viewModel) {
+        viewModel.uiEvent.collect { event ->
+            when (event) {
+                is ReviewHomeUiEvent.ShowToast -> context.toast(event.message)
+                ReviewHomeUiEvent.NavigateToOnboard -> onNavigateOnboardAsOrigin()
+            }
+        }
+    }
     ReviewHomeScreen(
-        reviews = emptyList(),
+        uiState = uiState,
         courses = emptyList(),
         reviewsByCourse = emptyMap(),
         filters = emptyList(),
         semesterTitle = "",
-        orderBy = com.wafflestudio.snutt2.domain.model.review.ReviewOrderBy.RECOMMENDED,
         bottomBar = bottomBar,
         onSearchClick = onNavigateSearch,
         onFilterClick = {},
@@ -26,7 +43,7 @@ fun ReviewRoute(
         onReviewClick = onNavigateDetail,
         onWriteClick = onNavigateWrite,
         onRemoveFilter = {},
-        onOrderBySelected = {},
+        onOrderBySelected = viewModel::selectOrderBy,
         onLikeClick = {},
         onMoreClick = {},
     )

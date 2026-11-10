@@ -1,13 +1,16 @@
 package com.wafflestudio.snutt2.data.review
 
 import androidx.paging.PagingData
+import com.wafflestudio.snutt2.data.Result
 import com.wafflestudio.snutt2.domain.model.CourseBook
-import com.wafflestudio.snutt2.domain.model.review.ReviewOrderBy
 import com.wafflestudio.snutt2.domain.model.review.LectureReview
+import com.wafflestudio.snutt2.domain.model.review.ReviewOrderBy
 import com.wafflestudio.snutt2.domain.model.review.ReviewedCourse
 import kotlinx.coroutines.flow.Flow
 
 interface ReviewRepository {
+    suspend fun getHomeReviewPreviews(): Result<Map<ReviewOrderBy, List<LectureReview>>>
+
     fun getCourseSearchResultStream(query: String, tagIds: List<Long>): Flow<PagingData<ReviewedCourse>>
 
     fun getReviewsByTagStream(tagId: Long): Flow<PagingData<LectureReview>>

@@ -698,4 +698,5 @@
     <!-- Widget -->
     <string name="widget_timetable_login_required">로그인을 해주세요</string>
     <string name="widget_timetable_image_description">시간표 미리보기</string>
+    <string name="review_no_reviews">강의평이 없습니다.</string>
 </resources>
