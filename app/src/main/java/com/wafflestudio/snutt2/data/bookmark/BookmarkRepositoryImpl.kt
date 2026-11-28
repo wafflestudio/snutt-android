@@ -6,8 +6,8 @@ import com.wafflestudio.snutt2.domain.model.CourseBook
 import com.wafflestudio.snutt2.domain.model.Lecture
 import com.wafflestudio.snutt2.domain.model.SearchedLecture
 import com.wafflestudio.snutt2.domain.model.SyllabusLecture
-import com.wafflestudio.snutt2.network.api.SNUTTRestApi
-import com.wafflestudio.snutt2.network.dto.PostBookmarkParams
+import com.wafflestudio.snutt2.network.api.openapi.SNUTTRestApi
+import com.wafflestudio.snutt2.network.dto.openapi.BookmarkLectureModifyRequest
 import com.wafflestudio.snutt2.network.error.toDomainError
 import com.wafflestudio.snutt2.storage.SNUTTStorage
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,8 +48,8 @@ class BookmarkRepositoryImpl @Inject constructor(
     override suspend fun addBookmark(courseBook: CourseBook, lecture: Lecture): Result<Unit> {
         try {
             when (lecture) {
-                is SyllabusLecture -> api._addBookmark(PostBookmarkParams(lecture.originalLectureId))
-                else -> api._addBookmark(PostBookmarkParams(lecture.id))
+                is SyllabusLecture -> api.post_v1_bookmarks_lecture(BookmarkLectureModifyRequest(lecture_id = lecture.originalLectureId))
+                else -> api.post_v1_bookmarks_lecture(BookmarkLectureModifyRequest(lecture_id = lecture.id))
             }
             refetch(courseBook)
             return Result.Success(Unit)
@@ -61,8 +61,8 @@ class BookmarkRepositoryImpl @Inject constructor(
     override suspend fun deleteBookmark(courseBook: CourseBook, lecture: Lecture): Result<Unit> {
         try {
             when (lecture) {
-                is SyllabusLecture -> api._deleteBookmark(PostBookmarkParams(lecture.originalLectureId))
-                else -> api._deleteBookmark(PostBookmarkParams(lecture.id))
+                is SyllabusLecture -> api.delete_v1_bookmarks_lecture(BookmarkLectureModifyRequest(lecture_id = lecture.originalLectureId))
+                else -> api.delete_v1_bookmarks_lecture(BookmarkLectureModifyRequest(lecture_id = lecture.id))
             }
             refetch(courseBook)
             return Result.Success(Unit)
@@ -79,7 +79,7 @@ class BookmarkRepositoryImpl @Inject constructor(
 
     private suspend fun getOrFetch(courseBook: CourseBook): List<SearchedLecture> {
         _bookmarks.value[courseBook]?.let { return it }
-        val lectures = api._getBookmarkList(courseBook.year, courseBook.semester)
+        val lectures = api.get_v1_bookmarks(courseBook.year.toInt(), courseBook.semester.toInt())
             .lectures
             .map { it.toSearchedLecture() }
         _bookmarks.update { it + (courseBook to lectures) }
@@ -87,7 +87,7 @@ class BookmarkRepositoryImpl @Inject constructor(
     }
 
     private suspend fun refetch(courseBook: CourseBook) {
-        val lectures = api._getBookmarkList(courseBook.year, courseBook.semester)
+        val lectures = api.get_v1_bookmarks(courseBook.year.toInt(), courseBook.semester.toInt())
             .lectures
             .map { it.toSearchedLecture() }
         _bookmarks.update { it + (courseBook to lectures) }

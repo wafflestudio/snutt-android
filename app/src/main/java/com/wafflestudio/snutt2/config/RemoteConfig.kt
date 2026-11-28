@@ -1,8 +1,9 @@
 package com.wafflestudio.snutt2.config
 
+import com.squareup.moshi.Moshi
+import com.wafflestudio.snutt2.domain.model.ImportantNotice
 import com.wafflestudio.snutt2.lib.android.NetworkConnectivityManager
-import com.wafflestudio.snutt2.network.api.SNUTTRestApi
-import com.wafflestudio.snutt2.network.dto.RemoteConfigDto
+import com.wafflestudio.snutt2.network.api.openapi.SNUTTRestApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -21,15 +22,17 @@ interface RemoteConfig {
     val sugangSNUUrl: Flow<String>
     val settingPageNewBadgeTitles: Flow<List<String>>
     val disableMapFeature: Flow<Boolean>
-    val noticeConfig: Flow<RemoteConfigDto.NoticeConfig>
+    val noticeConfig: Flow<ImportantNotice>
 }
 
 @Singleton
 class RemoteConfigImpl @Inject constructor(
     api: SNUTTRestApi,
+    moshi: Moshi,
     networkConnectivityManager: NetworkConnectivityManager,
 ) : RemoteConfig {
-    private val config = MutableStateFlow(RemoteConfigDto())
+    private val config = MutableStateFlow(RemoteConfigJson())
+    private val configAdapter = moshi.adapter(RemoteConfigJson::class.java)
 
     init {
         CoroutineScope(Dispatchers.Main).launch {
@@ -38,13 +41,13 @@ class RemoteConfigImpl @Inject constructor(
                 .map {
                     withContext(Dispatchers.IO) {
                         runCatching {
-                            api._getRemoteConfig()
+                            requireNotNull(configAdapter.fromJsonValue(api.get_v1_configs()))
                         }.onSuccess {
                             config.emit(it)
                         }.onFailure {
                             // NOTE: 서버 장애나 네트워크 오프라인 등의 이유로 config를 받아오지 못한 경우 지도를 숨긴다.
                             // https://wafflestudio.slack.com/archives/C0PAVPS5T/p1706504661308259?thread_ts=1706451688.745159&cid=C0PAVPS5T
-                            config.emit(RemoteConfigDto(disableMapFeature = true))
+                            config.emit(RemoteConfigJson(disableMapFeature = true))
                         }
                     }
                 }
@@ -62,6 +65,12 @@ class RemoteConfigImpl @Inject constructor(
         // NOTE: 평상시에는 필드가 null로 내려오고, 이는 로직상 false 취급이다. 지도를 급히 비활성화해야 할 경우 true가 내려온다.
         // https://wafflestudio.slack.com/archives/C0PAVPS5T/p1706542084934709?thread_ts=1706451688.745159&cid=C0PAVPS5T
         get() = config.map { it.disableMapFeature ?: false }
-    override val noticeConfig: Flow<RemoteConfigDto.NoticeConfig>
-        get() = config.map { it.noticeConfig ?: RemoteConfigDto.NoticeConfig(false, null, null) }
+    override val noticeConfig: Flow<ImportantNotice>
+        get() = config.map { it.noticeConfig.toDomain() }
+
+    private fun RemoteConfigJson.NoticeConfig?.toDomain(): ImportantNotice = ImportantNotice(
+        visible = this?.visible ?: false,
+        title = this?.title,
+        content = this?.content,
+    )
 }

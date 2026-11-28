@@ -14,25 +14,20 @@ import com.wafflestudio.snutt2.domain.model.SocialProviders
 import com.wafflestudio.snutt2.domain.model.ThemeMode
 import com.wafflestudio.snutt2.domain.model.User
 import com.wafflestudio.snutt2.lib.map
-import com.wafflestudio.snutt2.network.api.SNUTTRestApi
 import com.wafflestudio.snutt2.network.api.google.PostAccessTokenByAuthCodeParams
 import com.wafflestudio.snutt2.network.api.google.SNUTTRestApiForGoogle
-import com.wafflestudio.snutt2.network.dto.PatchUserInfoParams
-import com.wafflestudio.snutt2.network.dto.PostCheckEmailByIdParams
-import com.wafflestudio.snutt2.network.dto.PostFeedbackParams
-import com.wafflestudio.snutt2.network.dto.PostFindIdParams
-import com.wafflestudio.snutt2.network.dto.PostForceLogoutParams
-import com.wafflestudio.snutt2.network.dto.PostResetPasswordParams
-import com.wafflestudio.snutt2.network.dto.PostSendCodeToEmailParams
-import com.wafflestudio.snutt2.network.dto.PostSendPwResetCodeParams
-import com.wafflestudio.snutt2.network.dto.PostSignInParams
-import com.wafflestudio.snutt2.network.dto.PostSignUpParams
-import com.wafflestudio.snutt2.network.dto.PostSocialLoginParams
-import com.wafflestudio.snutt2.network.dto.PostUserPasswordParams
-import com.wafflestudio.snutt2.network.dto.PostVerifyEmailCodeParams
-import com.wafflestudio.snutt2.network.dto.PostVerifyPwResetCodeParams
-import com.wafflestudio.snutt2.network.dto.PutUserPasswordParams
-import com.wafflestudio.snutt2.network.dto.RegisterFirebaseTokenParams
+import com.wafflestudio.snutt2.network.api.openapi.SNUTTRestApi
+import com.wafflestudio.snutt2.network.dto.openapi.FeedbackPostRequestDto
+import com.wafflestudio.snutt2.network.dto.openapi.GetMaskedEmailRequest
+import com.wafflestudio.snutt2.network.dto.openapi.LocalLoginRequest
+import com.wafflestudio.snutt2.network.dto.openapi.LocalRegisterRequest
+import com.wafflestudio.snutt2.network.dto.openapi.LogoutRequest
+import com.wafflestudio.snutt2.network.dto.openapi.PasswordChangeRequest
+import com.wafflestudio.snutt2.network.dto.openapi.PasswordResetRequest
+import com.wafflestudio.snutt2.network.dto.openapi.SendEmailRequest
+import com.wafflestudio.snutt2.network.dto.openapi.SocialLoginRequest
+import com.wafflestudio.snutt2.network.dto.openapi.UserPatchRequest
+import com.wafflestudio.snutt2.network.dto.openapi.VerificationCodeRequest
 import com.wafflestudio.snutt2.network.error.toDomainError
 import com.wafflestudio.snutt2.storage.SNUTTStorage
 import com.wafflestudio.snutt2.storage.model.toDomainModel
@@ -65,8 +60,8 @@ class UserRepositoryImpl @Inject constructor(
         .map(externalScope) { it.toDomainModel() }
 
     override suspend fun postSignIn(id: String, password: String): Result<Unit> = try {
-        val response = api._postSignIn(PostSignInParams(id, password))
-        storage.prefKeyUserId.update(response.userId.toOptional())
+        val response = api.post_v1_auth_login____local(LocalLoginRequest(id = id, password = password))
+        storage.prefKeyUserId.update(response.user_id.toOptional())
         storage.accessToken.update(response.token)
         Result.Success(Unit)
     } catch (e: Exception) {
@@ -74,8 +69,8 @@ class UserRepositoryImpl @Inject constructor(
     }
 
     override suspend fun postSignUp(id: String, password: String, email: String): Result<Unit> = try {
-        val response = api._postSignUp(PostSignUpParams(id, password, email))
-        storage.prefKeyUserId.update(response.userId.toOptional())
+        val response = api.post_v1_auth_register____local(LocalRegisterRequest(id = id, password = password, email = email))
+        storage.prefKeyUserId.update(response.user_id.toOptional())
         storage.accessToken.update(response.token)
         Result.Success(Unit)
     } catch (e: Exception) {
@@ -84,7 +79,7 @@ class UserRepositoryImpl @Inject constructor(
 
     override suspend fun fetchUserInfo(): Result<Unit> {
         try {
-            val result = api._getUserInfo()
+            val result = api.get_v1_users_me()
             storage.user.update(result.toLocalEntity().toOptional())
             return Result.Success(Unit)
         } catch (e: Exception) {
@@ -93,7 +88,7 @@ class UserRepositoryImpl @Inject constructor(
     }
 
     override suspend fun patchUserInfo(nickname: String): Result<Unit> = try {
-        val response = api._patchUserInfo(PatchUserInfoParams(nickname))
+        val response = api.patch_v1_users_me(UserPatchRequest(nickname = nickname))
         storage.user.update(response.toLocalEntity().toOptional())
         Result.Success(Unit)
     } catch (e: Exception) {
@@ -102,7 +97,7 @@ class UserRepositoryImpl @Inject constructor(
 
     override suspend fun deleteUserAccount(): Result<Unit> {
         try {
-            api._deleteUserAccount()
+            api.delete_v1_user_account()
             performLogout()
             return Result.Success(Unit)
         } catch (e: Exception) {
@@ -115,10 +110,10 @@ class UserRepositoryImpl @Inject constructor(
         newPassword: String,
     ): Result<Unit> {
         try {
-            val result = api._putUserPassword(
-                PutUserPasswordParams(
-                    newPassword = newPassword,
-                    oldPassword = oldPassword,
+            val result = api.put_v1_user_password(
+                PasswordChangeRequest(
+                    old_password = oldPassword,
+                    new_password = newPassword,
                 ),
             )
             storage.accessToken.update(result.token)
@@ -130,8 +125,8 @@ class UserRepositoryImpl @Inject constructor(
 
     override suspend fun postUserPassword(id: String, password: String): Result<Unit> {
         try {
-            val result = api._postUserPassword(
-                PostUserPasswordParams(
+            val result = api.post_v1_user_password(
+                LocalLoginRequest(
                     id = id,
                     password = password,
                 ),
@@ -144,7 +139,7 @@ class UserRepositoryImpl @Inject constructor(
     }
 
     override suspend fun postFeedback(email: String, detail: String): Result<Unit> = try {
-        api._postFeedback(PostFeedbackParams(email = email, message = detail))
+        api.post_v1_feedback(FeedbackPostRequestDto(email = email, message = detail))
         Result.Success(Unit)
     } catch (e: Exception) {
         Result.Fail(e.toDomainError())
@@ -153,12 +148,11 @@ class UserRepositoryImpl @Inject constructor(
     override suspend fun postForceLogout(): Result<Unit> {
         return try {
             val firebaseToken = getFirebaseToken()
-            val userId = storage.prefKeyUserId.get().value
+            storage.prefKeyUserId.get().value
                 ?: return Result.Success(Unit)
-            api._postForceLogout(
-                PostForceLogoutParams(
-                    userId = userId,
-                    registrationId = firebaseToken,
+            api.post_v1_auth_logout(
+                LogoutRequest(
+                    registration_id = firebaseToken,
                 ),
             )
             performLogout()
@@ -185,10 +179,7 @@ class UserRepositoryImpl @Inject constructor(
 
     override suspend fun registerToken(): Result<Unit> = try {
         val token = getFirebaseToken()
-        api._registerFirebaseToken(
-            token,
-            RegisterFirebaseTokenParams(),
-        )
+        api.post_v1_user_device__id(token)
         Result.Success(Unit)
     } catch (e: Exception) {
         Result.Fail(e.toDomainError())
@@ -202,7 +193,7 @@ class UserRepositoryImpl @Inject constructor(
     }
 
     override suspend fun findIdByEmail(email: String): Result<Unit> = try {
-        api._postFindId(PostFindIdParams(email))
+        api.post_v1_auth_id_find(SendEmailRequest(email = email))
         Result.Success(Unit)
     } catch (e: Exception) {
         Result.Fail(e.toDomainError())
@@ -210,42 +201,42 @@ class UserRepositoryImpl @Inject constructor(
 
     override suspend fun checkEmailById(id: String): Result<String> = try {
         Result.Success(
-            api._postCheckEmailById(PostCheckEmailByIdParams(id)).email,
+            api.post_v1_auth_password_reset_email_check(GetMaskedEmailRequest(user_id = id)).email,
         )
     } catch (e: Exception) {
         Result.Fail(e.toDomainError())
     }
 
     override suspend fun sendPwResetCodeToEmail(email: String): Result<Unit> = try {
-        api._postSendPwResetCodeToEmailById(PostSendPwResetCodeParams(email))
+        api.post_v1_auth_password_reset_email_send(SendEmailRequest(email = email))
         Result.Success(Unit)
     } catch (e: Exception) {
         Result.Fail(e.toDomainError())
     }
 
     override suspend fun verifyPwResetCode(id: String, code: String): Result<Unit> = try {
-        api._postVerifyCodeToResetPassword(PostVerifyPwResetCodeParams(id, code))
+        api.post_v1_auth_password_reset_verification_code(VerificationCodeRequest(user_id = id, code = code))
         Result.Success(Unit)
     } catch (e: Exception) {
         Result.Fail(e.toDomainError())
     }
 
     override suspend fun resetPassword(id: String, password: String, code: String): Result<Unit> = try {
-        api._postResetPassword(PostResetPasswordParams(id, password, code))
+        api.post_v1_auth_password_reset(PasswordResetRequest(user_id = id, password = password, code = code))
         Result.Success(Unit)
     } catch (e: Exception) {
         Result.Fail(e.toDomainError())
     }
 
     override suspend fun sendCodeToEmail(email: String): Result<Unit> = try {
-        api._postSendCodeToEmail(PostSendCodeToEmailParams(email))
+        api.post_v1_user_email_verification(SendEmailRequest(email = email))
         Result.Success(Unit)
     } catch (e: Exception) {
         Result.Fail(e.toDomainError())
     }
 
     override suspend fun verifyEmailCode(code: String): Result<Unit> = try {
-        api._postVerifyEmailCode(PostVerifyEmailCodeParams(code))
+        api.post_v1_user_email_verification_code(VerificationCodeRequest(code = code))
         Result.Success(Unit)
     } catch (e: Exception) {
         Result.Fail(e.toDomainError())
@@ -270,7 +261,7 @@ class UserRepositoryImpl @Inject constructor(
 
     override suspend fun getPushPreferences(): Result<PushPreferences> {
         try {
-            val result = api._getPushPreferences().toDomain()
+            val result = api.get_v1_push_preferences().toDomain()
             return Result.Success(result)
         } catch (e: Exception) {
             return Result.Fail(e.toDomainError())
@@ -279,7 +270,7 @@ class UserRepositoryImpl @Inject constructor(
 
     override suspend fun postPushPreferences(pushPreferences: PushPreferences): Result<Unit> {
         try {
-            api._postPushPreferences(pushPreferences.toDto())
+            api.post_v1_push_preferences(pushPreferences.toDto())
             return Result.Success(Unit)
         } catch (e: Exception) {
             return Result.Fail(e.toDomainError())
@@ -287,7 +278,7 @@ class UserRepositoryImpl @Inject constructor(
     }
 
     override suspend fun getSocialProviders(): Result<SocialProviders> = try {
-        val response = api._getSocialProviders()
+        val response = api.get_v1_users_me_social____providers()
         Result.Success(
             SocialProviders(
                 local = response.local,
@@ -302,8 +293,8 @@ class UserRepositoryImpl @Inject constructor(
     }
 
     override suspend fun postLoginFacebook(facebookToken: String): Result<Unit> = try {
-        val response = api._postLoginFacebook(PostSocialLoginParams(facebookToken))
-        storage.prefKeyUserId.update(response.userId.toOptional())
+        val response = api.post_v1_auth_login_facebook(SocialLoginRequest(facebookToken))
+        storage.prefKeyUserId.update(response.user_id.toOptional())
         storage.accessToken.update(response.token)
         Result.Success(Unit)
     } catch (e: Exception) {
@@ -311,8 +302,8 @@ class UserRepositoryImpl @Inject constructor(
     }
 
     override suspend fun postLoginGoogle(googleAccessToken: String): Result<Unit> = try {
-        val response = api._postLoginGoogle(PostSocialLoginParams(googleAccessToken))
-        storage.prefKeyUserId.update(response.userId.toOptional())
+        val response = api.post_v1_auth_login_google(SocialLoginRequest(googleAccessToken))
+        storage.prefKeyUserId.update(response.user_id.toOptional())
         storage.accessToken.update(response.token)
         Result.Success(Unit)
     } catch (e: Exception) {
@@ -320,8 +311,8 @@ class UserRepositoryImpl @Inject constructor(
     }
 
     override suspend fun postLoginKakao(kakaoAccessToken: String): Result<Unit> = try {
-        val response = api._postLoginKakao(PostSocialLoginParams(kakaoAccessToken))
-        storage.prefKeyUserId.update(response.userId.toOptional())
+        val response = api.post_v1_auth_login_kakao(SocialLoginRequest(kakaoAccessToken))
+        storage.prefKeyUserId.update(response.user_id.toOptional())
         storage.accessToken.update(response.token)
         Result.Success(Unit)
     } catch (e: Exception) {
@@ -329,7 +320,7 @@ class UserRepositoryImpl @Inject constructor(
     }
 
     override suspend fun postUserFacebook(facebookToken: String): Result<Unit> = try {
-        val response = api._postUserFacebook(PostSocialLoginParams(facebookToken))
+        val response = api.post_v1_user_facebook(SocialLoginRequest(facebookToken))
         storage.accessToken.update(response.token)
         Result.Success(Unit)
     } catch (e: Exception) {
@@ -337,7 +328,7 @@ class UserRepositoryImpl @Inject constructor(
     }
 
     override suspend fun postUserGoogle(googleAccessToken: String): Result<Unit> = try {
-        val response = api._postUserGoogle(PostSocialLoginParams(googleAccessToken))
+        val response = api.post_v1_user_google(SocialLoginRequest(googleAccessToken))
         storage.accessToken.update(response.token)
         Result.Success(Unit)
     } catch (e: Exception) {
@@ -345,7 +336,7 @@ class UserRepositoryImpl @Inject constructor(
     }
 
     override suspend fun postUserKakao(kakaoAccessToken: String): Result<Unit> = try {
-        val response = api._postUserKakao(PostSocialLoginParams(kakaoAccessToken))
+        val response = api.post_v1_user_kakao(SocialLoginRequest(kakaoAccessToken))
         storage.accessToken.update(response.token)
         Result.Success(Unit)
     } catch (e: Exception) {
@@ -353,7 +344,7 @@ class UserRepositoryImpl @Inject constructor(
     }
 
     override suspend fun deleteUserFacebook(): Result<Unit> = try {
-        val response = api._deleteUserFacebook()
+        val response = api.delete_v1_user_facebook()
         storage.accessToken.update(response.token)
         Result.Success(Unit)
     } catch (e: Exception) {
@@ -361,7 +352,7 @@ class UserRepositoryImpl @Inject constructor(
     }
 
     override suspend fun deleteUserGoogle(): Result<Unit> = try {
-        val response = api._deleteUserGoogle()
+        val response = api.delete_v1_user_google()
         storage.accessToken.update(response.token)
         Result.Success(Unit)
     } catch (e: Exception) {
@@ -369,7 +360,7 @@ class UserRepositoryImpl @Inject constructor(
     }
 
     override suspend fun deleteUserKakao(): Result<Unit> = try {
-        val response = api._deleteUserKakao()
+        val response = api.delete_v1_user_kakao()
         storage.accessToken.update(response.token)
         Result.Success(Unit)
     } catch (e: Exception) {

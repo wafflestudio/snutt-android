@@ -3,6 +3,7 @@ package com.wafflestudio.snutt2.di
 import android.content.Context
 import com.squareup.moshi.Moshi
 import com.wafflestudio.snutt2.R
+import com.wafflestudio.snutt2.network.dto.openapi.addGeneratedEnumAdapters
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -21,7 +22,7 @@ object ApplicationModule {
 
     @Provides
     @Singleton
-    fun provideMoshi(): Moshi = Moshi.Builder().build()
+    fun provideMoshi(): Moshi = Moshi.Builder().addGeneratedEnumAdapters().build()
 
     @Provides
     @Singleton

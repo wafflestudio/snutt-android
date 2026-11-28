@@ -3,18 +3,17 @@ package com.wafflestudio.snutt2.data.tables
 import com.wafflestudio.snutt2.data.Result
 import com.wafflestudio.snutt2.data.mapper.toDomain
 import com.wafflestudio.snutt2.data.mapper.toLocalEntity
+import com.wafflestudio.snutt2.data.mapper.toModifyRequestDto
 import com.wafflestudio.snutt2.domain.model.CourseBook
 import com.wafflestudio.snutt2.domain.model.LectureReminderOffset
 import com.wafflestudio.snutt2.domain.model.LectureWithReminderOption
 import com.wafflestudio.snutt2.domain.model.Table
 import com.wafflestudio.snutt2.domain.model.TableSummary
 import com.wafflestudio.snutt2.domain.model.TimetableLectureReminders
-import com.wafflestudio.snutt2.domain.model.toOffsetString
-import com.wafflestudio.snutt2.network.api.SNUTTRestApi
-import com.wafflestudio.snutt2.network.dto.PostTableParams
-import com.wafflestudio.snutt2.network.dto.PutTableParams
-import com.wafflestudio.snutt2.network.dto.PutTableThemeParams
-import com.wafflestudio.snutt2.network.dto.PutTimetableLectureReminderParams
+import com.wafflestudio.snutt2.network.api.openapi.SNUTTRestApi
+import com.wafflestudio.snutt2.network.dto.openapi.TimetableAddRequestDto
+import com.wafflestudio.snutt2.network.dto.openapi.TimetableModifyRequestDto
+import com.wafflestudio.snutt2.network.dto.openapi.TimetableModifyThemeRequestDto
 import com.wafflestudio.snutt2.network.error.toDomainError
 import com.wafflestudio.snutt2.storage.SNUTTStorage
 import com.wafflestudio.snutt2.storage.model.toDomainModel
@@ -68,12 +67,12 @@ class TableRepositoryImpl @Inject constructor(
     override suspend fun updateCurrentTable() {
         val prevTable = snuttStorage.lastViewedTable.get().value
             ?: return
-        val response = api._getTableById(prevTable.id)
+        val response = api.get_v1_tables__timetableId(prevTable.id)
         snuttStorage.lastViewedTable.update(response.toLocalEntity().toOptional())
     }
 
     override suspend fun fetchAndSelectDefaultTable(): Result<Unit> = try {
-        val response = api._getRecentTable()
+        val response = api.get_v1_tables_recent()
         snuttStorage.lastViewedTable.update(response.toLocalEntity().toOptional())
         Result.Success(Unit)
     } catch (e: Exception) {
@@ -82,8 +81,8 @@ class TableRepositoryImpl @Inject constructor(
 
     override suspend fun fetchTableList(): Result<Unit> {
         try {
-            val response = api._getTableList()
-            snuttStorage.tableMap.update(response.associate { it.id to it.toLocalEntity() })
+            val response = api.get_v1_tables()
+            snuttStorage.tableMap.update(response.associate { it._id to it.toLocalEntity() })
             return Result.Success(Unit)
         } catch (e: Exception) {
             return Result.Fail(e.toDomainError())
@@ -91,7 +90,7 @@ class TableRepositoryImpl @Inject constructor(
     }
 
     override suspend fun fetchAndSelectTable(id: String): Result<Unit> = try {
-        val response = api._getTableById(id)
+        val response = api.get_v1_tables__timetableId(id)
         snuttStorage.lastViewedTable.update(response.toLocalEntity().toOptional())
         Result.Success(Unit)
     } catch (e: Exception) {
@@ -100,7 +99,7 @@ class TableRepositoryImpl @Inject constructor(
 
     override suspend fun getTableById(id: String): Result<Table> {
         try {
-            val dto = api._getTableById(id)
+            val dto = api.get_v1_tables__timetableId(id)
             return Result.Success(dto.toDomain())
         } catch (e: Exception) {
             return Result.Fail(e.toDomainError())
@@ -109,19 +108,19 @@ class TableRepositoryImpl @Inject constructor(
 
     override suspend fun createAndSelectTable(courseBook: CourseBook, title: String): Result<Unit> {
         try {
-            val response = api._postTable(
-                PostTableParams(
-                    year = courseBook.year,
-                    semester = courseBook.semester,
+            val response = api.post_v1_tables(
+                body = TimetableAddRequestDto(
+                    year = courseBook.year.toInt(),
+                    semester = courseBook.semester.toInt(),
                     title = title,
                 ),
             )
             // FIXME: 데이터 레이어 갈아엎을 때 이 암묵적인 동작도 어떻게 좀 하기
-            snuttStorage.tableMap.update(response.associate { it.id to it.toLocalEntity() })
+            snuttStorage.tableMap.update(response.associate { it._id to it.toLocalEntity() })
             response
-                .firstOrNull { it.year == courseBook.year && it.semester == courseBook.semester && it.title == title }
+                .firstOrNull { it.year.toLong() == courseBook.year && it.semester.toLong() == courseBook.semester && it.title == title }
                 ?.let {
-                    fetchAndSelectTable(it.id)
+                    fetchAndSelectTable(it._id)
                 }
 
             return Result.Success(Unit)
@@ -132,12 +131,12 @@ class TableRepositoryImpl @Inject constructor(
 
     override suspend fun updateTableName(table: TableSummary, newTitle: String): Result<Unit> {
         try {
-            val response = api._putTable(
-                id = table.id,
-                PutTableParams(title = newTitle),
+            val response = api.put_v1_tables__timetableId(
+                timetableId = table.id,
+                body = TimetableModifyRequestDto(title = newTitle),
             )
             // FIXME: 데이터 레이어 갈아엎을 때 이 암묵적인 동작도 어떻게 좀 하기
-            snuttStorage.tableMap.update(response.associate { it.id to it.toLocalEntity() })
+            snuttStorage.tableMap.update(response.associate { it._id to it.toLocalEntity() })
             val prev = snuttStorage.lastViewedTable.get().value
             snuttStorage.lastViewedTable.update(
                 if (prev?.id == table.id) {
@@ -155,7 +154,7 @@ class TableRepositoryImpl @Inject constructor(
 
     override suspend fun setPrimaryTable(table: TableSummary): Result<Unit> {
         try {
-            api._postPrimaryTable(table.id)
+            api.post_v1_tables__timetableId_primary(table.id)
             refreshTableListAndCurrentTable()
             return Result.Success(Unit)
         } catch (e: Exception) {
@@ -165,7 +164,7 @@ class TableRepositoryImpl @Inject constructor(
 
     override suspend fun unsetPrimaryTable(table: TableSummary): Result<Unit> {
         try {
-            api._deletePrimaryTable(table.id)
+            api.delete_v1_tables__timetableId_primary(table.id)
             refreshTableListAndCurrentTable()
             return Result.Success(Unit)
         } catch (e: Exception) {
@@ -174,19 +173,19 @@ class TableRepositoryImpl @Inject constructor(
     }
 
     private suspend fun refreshTableListAndCurrentTable() {
-        val tableListResponse = api._getTableList()
-        snuttStorage.tableMap.update(tableListResponse.associate { it.id to it.toLocalEntity() })
+        val tableListResponse = api.get_v1_tables()
+        snuttStorage.tableMap.update(tableListResponse.associate { it._id to it.toLocalEntity() })
 
         val prevTable = snuttStorage.lastViewedTable.get().value ?: return
-        val currentTableResponse = api._getTableById(prevTable.id)
+        val currentTableResponse = api.get_v1_tables__timetableId(prevTable.id)
         snuttStorage.lastViewedTable.update(currentTableResponse.toLocalEntity().toOptional())
     }
 
     override suspend fun deleteTable(table: TableSummary): Result<Unit> {
         try {
-            val response = api._deleteTable(table.id)
+            val response = api.delete_v1_tables__timetableId(table.id)
             // FIXME: 데이터 레이어 수정
-            snuttStorage.tableMap.update(response.associate { it.id to it.toLocalEntity() })
+            snuttStorage.tableMap.update(response.associate { it._id to it.toLocalEntity() })
 
             return Result.Success(Unit)
         } catch (e: Exception) {
@@ -196,8 +195,8 @@ class TableRepositoryImpl @Inject constructor(
 
     override suspend fun copyTable(table: TableSummary): Result<Unit> {
         try {
-            val response = api._copyTable(table.id)
-            snuttStorage.tableMap.update(response.associate { it.id to it.toLocalEntity() })
+            val response = api.post_v1_tables__timetableId_copy(table.id)
+            snuttStorage.tableMap.update(response.associate { it._id to it.toLocalEntity() })
             return Result.Success(Unit)
         } catch (e: Exception) {
             return Result.Fail(e.toDomainError())
@@ -205,7 +204,7 @@ class TableRepositoryImpl @Inject constructor(
     }
 
     override suspend fun updateTableTheme(tableId: String, code: Int): Result<Unit> = try {
-        val response = api._putTableTheme(tableId, PutTableThemeParams(theme = code))
+        val response = api.put_v1_tables__timetableId_theme(tableId, TimetableModifyThemeRequestDto(theme = code))
         val prev = snuttStorage.lastViewedTable.get().value
         snuttStorage.lastViewedTable.update(
             if (prev?.id == tableId) {
@@ -220,7 +219,7 @@ class TableRepositoryImpl @Inject constructor(
     }
 
     override suspend fun updateTableTheme(tableId: String, themeId: String): Result<Unit> = try {
-        val response = api._putTableTheme(tableId, PutTableThemeParams(themeId = themeId))
+        val response = api.put_v1_tables__timetableId_theme(tableId, TimetableModifyThemeRequestDto(themeId = themeId))
         val prev = snuttStorage.lastViewedTable.get().value
         snuttStorage.lastViewedTable.update(
             if (prev?.id == tableId) {
@@ -236,13 +235,14 @@ class TableRepositoryImpl @Inject constructor(
 
     override suspend fun getTimetableReminders(timetableId: String): Result<TimetableLectureReminders> {
         try {
-            val timetableReminders = api._getTimetableReminders(timetableId)
-            val reminderTable = api._getTableById(timetableId)
+            val timetableReminders = api.get_v1_tables__timetableId_lecture_reminders(timetableId)
+            val reminderTable = api.get_v1_tables__timetableId(timetableId)
             val lecturesWithReminderOption = timetableReminders.map { it.toDomain() }
-            val result = reminderTable.lectureList.map { lecture ->
-                val matchingOption = lecturesWithReminderOption.find { it.lectureId == lecture.id }
+            val result = reminderTable.lecture_list.map { lecture ->
+                val lectureId = requireNotNull(lecture._id)
+                val matchingOption = lecturesWithReminderOption.find { it.lectureId == lectureId }
                 LectureWithReminderOption(
-                    lectureId = lecture.id,
+                    lectureId = lectureId,
                     lectureTitle = lecture.course_title,
                     lectureReminderOffset = matchingOption?.lectureReminderOffset
                         ?: LectureReminderOffset.NONE,
@@ -259,7 +259,8 @@ class TableRepositoryImpl @Inject constructor(
         lectureId: String,
     ): Result<LectureWithReminderOption> {
         try {
-            val result = api._getTimetableLectureReminder(timetableId, lectureId)
+            // NOTE: 리마인더가 지정된 적 없는 강의는 빈 응답이 와서 EOFException 이 나고, ExceptionMapper 에서 DomainError.EOF 로 변환한다.
+            val result = api.get_v1_tables__timetableId_lecture__timetableLectureId_reminder(timetableId, lectureId)
             return Result.Success(result.toDomain())
         } catch (e: Exception) {
             return Result.Fail(e.toDomainError())
@@ -272,7 +273,7 @@ class TableRepositoryImpl @Inject constructor(
         offset: LectureReminderOffset,
     ): Result<LectureWithReminderOption> {
         try {
-            val result = api._putTimetableLectureReminder(timetableId, lectureId, PutTimetableLectureReminderParams(offset.toOffsetString())).toDomain()
+            val result = api.put_v1_tables__timetableId_lecture__timetableLectureId_reminder(timetableId, lectureId, offset.toModifyRequestDto()).toDomain()
             return Result.Success(result)
         } catch (e: Exception) {
             return Result.Fail(e.toDomainError())

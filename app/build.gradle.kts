@@ -13,6 +13,7 @@ plugins {
     alias(libs.plugins.kotlinx.serialization)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.compose.screenshot)
+    id("snutt.openapi-codegen")
 }
 
 ktlint {
@@ -174,6 +175,7 @@ dependencies {
 
     // Networking
     implementation(libs.moshi)
+    implementation(libs.moshi.adapters)
     ksp(libs.moshi.kotlin.codegen)
     implementation(libs.bundles.retrofit)
 

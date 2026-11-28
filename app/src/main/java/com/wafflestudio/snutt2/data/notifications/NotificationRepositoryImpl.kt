@@ -7,7 +7,7 @@ import androidx.paging.map
 import com.wafflestudio.snutt2.data.Result
 import com.wafflestudio.snutt2.data.mapper.toDomain
 import com.wafflestudio.snutt2.domain.model.Notification
-import com.wafflestudio.snutt2.network.api.SNUTTRestApi
+import com.wafflestudio.snutt2.network.api.openapi.SNUTTRestApi
 import com.wafflestudio.snutt2.network.error.toDomainError
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,7 +32,7 @@ class NotificationRepositoryImpl @Inject constructor(private val api: SNUTTRestA
     override val notificationCount: MutableStateFlow<Long> = MutableStateFlow(0)
 
     override suspend fun fetchNotificationCount(): Result<Unit> = try {
-        notificationCount.value = api._getNotificationCount().count
+        notificationCount.value = api.get_v1_notification_count().count
         Result.Success(Unit)
     } catch (e: Exception) {
         Result.Fail(e.toDomainError())

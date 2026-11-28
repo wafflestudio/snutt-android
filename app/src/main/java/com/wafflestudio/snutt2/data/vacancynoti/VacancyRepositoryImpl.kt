@@ -5,7 +5,7 @@ import com.wafflestudio.snutt2.data.mapper.toSearchedLecture
 import com.wafflestudio.snutt2.domain.model.Lecture
 import com.wafflestudio.snutt2.domain.model.SearchedLecture
 import com.wafflestudio.snutt2.domain.model.SyllabusLecture
-import com.wafflestudio.snutt2.network.api.SNUTTRestApi
+import com.wafflestudio.snutt2.network.api.openapi.SNUTTRestApi
 import com.wafflestudio.snutt2.network.error.toDomainError
 import com.wafflestudio.snutt2.storage.SNUTTStorage
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,7 +29,7 @@ class VacancyRepositoryImpl @Inject constructor(
     override val vacancyLectures: StateFlow<List<SearchedLecture>> = _vacancyLectures.asStateFlow()
 
     private suspend fun refetch(): List<SearchedLecture> {
-        val lectures = api._getVacancyLectures().lectures.map { it.toSearchedLecture() }
+        val lectures = api.get_v1_vacancy___notifications_lectures().lectures.map { it.toSearchedLecture() }
         _vacancyLectures.update { lectures }
         return lectures
     }
@@ -42,7 +42,7 @@ class VacancyRepositoryImpl @Inject constructor(
     }
 
     override suspend fun addVacancyLecture(lecture: Lecture): Result<Unit> = try {
-        api._postVacancyLecture(lecture.resolveApiId())
+        api.post_v1_vacancy___notifications_lectures__lectureId(lecture.resolveApiId())
         refetch()
         Result.Success(Unit)
     } catch (e: Exception) {
@@ -50,7 +50,7 @@ class VacancyRepositoryImpl @Inject constructor(
     }
 
     override suspend fun removeVacancyLecture(lecture: Lecture): Result<Unit> = try {
-        api._deleteVacancyLecture(lecture.resolveApiId())
+        api.delete_v1_vacancy___notifications_lectures__lectureId(lecture.resolveApiId())
         refetch()
         Result.Success(Unit)
     } catch (e: Exception) {
@@ -59,7 +59,7 @@ class VacancyRepositoryImpl @Inject constructor(
 
     override suspend fun isVacancyRegistered(lecture: Lecture): Result<Boolean> {
         try {
-            val vacancyLectures = api._getVacancyLectures().lectures
+            val vacancyLectures = api.get_v1_vacancy___notifications_lectures().lectures.map { it.toSearchedLecture() }
             val targetId = lecture.resolveApiId()
             return Result.Success(vacancyLectures.any { it.id == targetId })
         } catch (e: Exception) {
