@@ -87,6 +87,16 @@ class SNUTTStorage @Inject constructor(
         ),
     )
 
+    val currentSemesterPrimaryTable = PrefValue<Optional<TableLocalEntity>>(
+        prefContext,
+        PrefOptionalValueMetaData(
+            domain = DOMAIN_SCOPE_CURRENT_VERSION,
+            key = "current_semester_primary_table",
+            type = TableLocalEntity::class.java,
+            defaultValue = Optional.empty(),
+        ),
+    )
+
     val tableTrimParam = PrefValue<TableTrimParamData>(
         prefContext,
         PrefValueMetaData(

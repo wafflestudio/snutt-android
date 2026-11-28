@@ -14,6 +14,7 @@ class FakeTableRepository : TableRepository {
 
     // --- StateFlow ---
     override val currentTable = MutableStateFlow<Table?>(null)
+    override val currentSemesterPrimaryTable = MutableStateFlow<Table?>(null)
     override val tableSummaryList = MutableStateFlow<List<TableSummary>>(emptyList())
 
     // --- 테스트 제어용 필드 ---

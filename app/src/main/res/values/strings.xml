@@ -663,4 +663,10 @@
     <!-- Widget -->
     <string name="widget_timetable_login_required">로그인을 해주세요</string>
     <string name="widget_timetable_image_description">시간표 미리보기</string>
+    <string name="widget_next_lecture_description">오늘 지금 또는 다음 수업</string>
+    <string name="widget_next_lecture_start_time">%s 시작</string>
+    <string name="widget_next_lecture_end_time">%s 종료</string>
+    <string name="widget_next_lecture_empty_description">오늘 남은 수업 없음</string>
+    <string name="widget_next_lecture_preview_title" translatable="false">죽음의 과학적 이해</string>
+    <string name="widget_next_lecture_preview_time">11:00 종료</string>
 </resources>

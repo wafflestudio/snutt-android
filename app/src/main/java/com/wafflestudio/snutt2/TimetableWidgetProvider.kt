@@ -3,6 +3,7 @@ package com.wafflestudio.snutt2
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
+import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -17,8 +18,10 @@ import androidx.core.graphics.createBitmap
 import androidx.core.graphics.scale
 import com.wafflestudio.snutt2.data.tabledisplay.TableDisplayRepository
 import com.wafflestudio.snutt2.data.tables.TableRepository
+import com.wafflestudio.snutt2.data.user.UserRepository
 import com.wafflestudio.snutt2.domain.ThemeService
 import com.wafflestudio.snutt2.ui.components.view.TimetableView
+import com.wafflestudio.snutt2.ui.theme.isDarkMode
 import com.wafflestudio.snutt2.ui.util.displayHeight
 import com.wafflestudio.snutt2.ui.util.displayWidth
 import dagger.hilt.android.AndroidEntryPoint
@@ -38,6 +41,48 @@ TimetableWidgetProvider : AppWidgetProvider() {
 
     @Inject
     lateinit var themeService: ThemeService
+
+    @Inject
+    lateinit var userRepository: UserRepository
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+
+        if (intent.action == AppWidgetManager.ACTION_APPWIDGET_UPDATE) {
+            updateWidgetPreview(context)
+        }
+    }
+
+    private fun updateWidgetPreview(context: Context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
+
+        val appWidgetManager = AppWidgetManager.getInstance(context)
+        val provider = ComponentName(context, TimetableWidgetProvider::class.java)
+        val category = AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN
+        val table = tableRepository.currentTable.value
+
+        if (table == null) {
+            appWidgetManager.removeWidgetPreview(provider, category)
+            lastPreviewKey = null
+            return
+        }
+
+        val key = listOf(
+            table,
+            runBlocking { themeService.resolveTheme(table) },
+            tableDisplayRepository.tableTrimParam.value,
+            tableDisplayRepository.compactMode.value,
+            isDarkMode(context, userRepository.themeMode.value),
+        ).hashCode()
+        if (key == lastPreviewKey) return
+
+        val info = appWidgetManager.getInstalledProvidersForPackage(context.packageName, null)
+            .firstOrNull { it.provider == provider } ?: return
+        val views = createRemoteViews(context, info.minWidth, info.minHeight)
+        if (appWidgetManager.setWidgetPreview(provider, category, views)) {
+            lastPreviewKey = key
+        }
+    }
 
     override fun onUpdate(
         context: Context,
@@ -148,6 +193,8 @@ TimetableWidgetProvider : AppWidgetProvider() {
     }
 
     companion object {
+        private var lastPreviewKey: Int? = null
+
         fun refreshWidget(context: Context) {
             val intent = Intent(context, TimetableWidgetProvider::class.java)
             intent.action = AppWidgetManager.ACTION_APPWIDGET_UPDATE

@@ -481,4 +481,9 @@
     <!-- Widget -->
     <string name="widget_timetable_login_required">Please sign in</string>
     <string name="widget_timetable_image_description">Timetable preview</string>
+    <string name="widget_next_lecture_description">Your current or next class today</string>
+    <string name="widget_next_lecture_start_time">Starts %s</string>
+    <string name="widget_next_lecture_end_time">Ends %s</string>
+    <string name="widget_next_lecture_empty_description">No more classes today</string>
+    <string name="widget_next_lecture_preview_time">Ends 11:00</string>
 </resources>

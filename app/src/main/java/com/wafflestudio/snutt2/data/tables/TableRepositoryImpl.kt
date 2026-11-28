@@ -10,6 +10,7 @@ import com.wafflestudio.snutt2.domain.model.Table
 import com.wafflestudio.snutt2.domain.model.TableSummary
 import com.wafflestudio.snutt2.domain.model.TimetableLectureReminders
 import com.wafflestudio.snutt2.domain.model.toOffsetString
+import com.wafflestudio.snutt2.lib.map
 import com.wafflestudio.snutt2.network.api.SNUTTRestApi
 import com.wafflestudio.snutt2.network.dto.PostTableParams
 import com.wafflestudio.snutt2.network.dto.PutTableParams
@@ -17,10 +18,17 @@ import com.wafflestudio.snutt2.network.dto.PutTableThemeParams
 import com.wafflestudio.snutt2.network.dto.PutTimetableLectureReminderParams
 import com.wafflestudio.snutt2.network.error.toDomainError
 import com.wafflestudio.snutt2.storage.SNUTTStorage
+import com.wafflestudio.snutt2.storage.model.Optional
+import com.wafflestudio.snutt2.storage.model.TableLocalEntity
 import com.wafflestudio.snutt2.storage.model.toDomainModel
 import com.wafflestudio.snutt2.storage.model.toOptional
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalForInheritanceCoroutinesApi
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -29,7 +37,25 @@ import javax.inject.Singleton
 class TableRepositoryImpl @Inject constructor(
     private val api: SNUTTRestApi,
     private val snuttStorage: SNUTTStorage,
+    externalScope: CoroutineScope,
 ) : TableRepository {
+
+    init {
+        combine(
+            snuttStorage.tableMap.asStateFlow(),
+            snuttStorage.semesterStatus.asStateFlow(),
+            snuttStorage.lastViewedTable.asStateFlow(),
+        ) { tableMap, semesterStatus, lastViewedTable ->
+            val currentCourseBook = semesterStatus.value?.current?.toDomainModel()
+            val primaryTableId = tableMap.values
+                .firstOrNull { it.isPrimary && CourseBook(it.semester, it.year) == currentCourseBook }
+                ?.id
+            primaryTableId to lastViewedTable.value
+        }
+            .distinctUntilChanged()
+            .onEach { (primaryTableId, lastViewedTable) -> syncCurrentSemesterPrimaryTable(primaryTableId, lastViewedTable) }
+            .launchIn(externalScope)
+    }
 
     override val currentTable: StateFlow<Table?>
         get() = object : StateFlow<Table?> {
@@ -48,6 +74,9 @@ class TableRepositoryImpl @Inject constructor(
             }
         }
 
+    override val currentSemesterPrimaryTable: StateFlow<Table?> =
+        snuttStorage.currentSemesterPrimaryTable.asStateFlow().map(externalScope) { it.value?.toDomain() }
+
     override val tableSummaryList: StateFlow<List<TableSummary>>
         get() = object : StateFlow<List<TableSummary>> {
             private val source = snuttStorage.tableMap.asStateFlow()
@@ -64,6 +93,19 @@ class TableRepositoryImpl @Inject constructor(
                 }
             }
         }
+
+    private suspend fun syncCurrentSemesterPrimaryTable(primaryTableId: String?, lastViewedTable: TableLocalEntity?) {
+        val storage = snuttStorage.currentSemesterPrimaryTable
+        when {
+            primaryTableId == null -> storage.update(Optional.empty())
+            lastViewedTable?.id == primaryTableId -> storage.update(lastViewedTable.toOptional())
+            storage.get().value?.id != primaryTableId -> try {
+                storage.update(api._getTableById(primaryTableId).toLocalEntity().toOptional())
+            } catch (e: Exception) {
+                storage.update(Optional.empty())
+            }
+        }
+    }
 
     override suspend fun updateCurrentTable() {
         val prevTable = snuttStorage.lastViewedTable.get().value

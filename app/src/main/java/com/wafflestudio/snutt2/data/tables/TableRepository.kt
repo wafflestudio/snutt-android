@@ -13,6 +13,8 @@ interface TableRepository {
 
     val currentTable: StateFlow<Table?>
 
+    val currentSemesterPrimaryTable: StateFlow<Table?>
+
     val tableSummaryList: StateFlow<List<TableSummary>>
 
     suspend fun updateCurrentTable()

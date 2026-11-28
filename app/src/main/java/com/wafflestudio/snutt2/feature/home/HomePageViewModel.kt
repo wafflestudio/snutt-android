@@ -5,6 +5,7 @@ import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.wafflestudio.snutt2.NextLectureWidgetProvider
 import com.wafflestudio.snutt2.TimetableWidgetProvider
 import com.wafflestudio.snutt2.data.notifications.NotificationRepository
 import com.wafflestudio.snutt2.data.popup.PopupRepository
@@ -62,8 +63,16 @@ class HomePageViewModel @Inject constructor(
         combine(
             tableRepository.currentTable,
             tableDisplayRepository.tableTrimParam,
-        ) { _, _ ->
+            userRepository.themeMode,
+        ) { _, _, _ ->
             TimetableWidgetProvider.refreshWidget(context)
+        }.launchIn(viewModelScope)
+
+        combine(
+            tableRepository.currentSemesterPrimaryTable,
+            userRepository.themeMode,
+        ) { _, _ ->
+            NextLectureWidgetProvider.refreshWidget(context)
         }.launchIn(viewModelScope)
 
         viewModelScope.launch {
