@@ -13,7 +13,6 @@ import com.wafflestudio.snutt2.network.dto.ThemeDto
 import com.wafflestudio.snutt2.network.dto.openapi.TimetableBriefDto
 import com.wafflestudio.snutt2.network.dto.openapi.TimetableDto
 import com.wafflestudio.snutt2.network.dto.openapi.TimetableLegacyDto
-import com.wafflestudio.snutt2.network.dto.parseHexColor
 import com.wafflestudio.snutt2.storage.model.SimpleTableLocalEntity
 import com.wafflestudio.snutt2.storage.model.TableLocalEntity
 

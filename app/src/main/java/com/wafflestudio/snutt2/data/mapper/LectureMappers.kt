@@ -25,7 +25,6 @@ import com.wafflestudio.snutt2.network.dto.openapi.SnuttEvLectureSummaryDto
 import com.wafflestudio.snutt2.network.dto.openapi.TimetableLectureDto
 import com.wafflestudio.snutt2.network.dto.openapi.TimetableLectureLegacyDto
 import com.wafflestudio.snutt2.network.dto.openapi.TimetableLectureModifyLegacyRequestDto
-import com.wafflestudio.snutt2.network.dto.parseHexColor
 import com.wafflestudio.snutt2.storage.model.ClassTimeLocalEntity
 import com.wafflestudio.snutt2.storage.model.ColorLocalEntity
 import com.wafflestudio.snutt2.storage.model.LectureLocalEntity
