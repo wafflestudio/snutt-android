@@ -19,5 +19,8 @@ data class LectureBuilding(
         GWANAK,
         YEONGEON,
         PYEONGCHANG,
+
+        /** 스펙에 없는 값. [addGeneratedEnumAdapters] 로 등록한 adapter 가 모르는 값을 이 상수로 읽는다. */
+        UNKNOWN,
     }
 }

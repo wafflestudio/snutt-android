@@ -54,9 +54,15 @@ class OpenApiCodegen(
         }
     }
 
+    /** 생성한 enum 의 Kotlin 이름 (`TimetableThemeDto.Status`). [generateEnumAdapters] 가 adapter 를 등록한다. */
+    private val generatedEnums = mutableListOf<String>()
+
     fun generate(): List<GeneratedFile> {
         val dtoNames = (requestSchemas + responseSchemas - config.opaqueSchemas).sorted()
-        return dtoNames.map { generateDto(it) } + generateApi()
+        if (ENUM_ADAPTERS_FILE_NAME.removeSuffix(".kt") in dtoNames) fail("스키마 이름이 생성 파일 '$ENUM_ADAPTERS_FILE_NAME' 과 겹친다")
+        generatedEnums.clear()
+        val dtos = dtoNames.map { generateDto(it) }
+        return dtos + generateEnumAdapters() + generateApi()
     }
 
     // region DTO
@@ -123,7 +129,11 @@ class OpenApiCodegen(
                     if (index > 0) appendLine()
                     appendLine("    enum class $enumName {")
                     values.forEach { appendLine("        $it,") }
+                    appendLine()
+                    appendLine("        /** 스펙에 없는 값. [${ENUM_ADAPTERS_FUNCTION}] 로 등록한 adapter 가 모르는 값을 이 상수로 읽는다. */")
+                    appendLine("        $UNKNOWN_CONSTANT,")
                     appendLine("    }")
+                    generatedEnums += "$name.$enumName"
                 }
                 appendLine("}")
             } else {
@@ -138,6 +148,32 @@ class OpenApiCodegen(
         if (target["type"] != "integer") return null
         val values = target["enum"] as? List<*> ?: return null
         return values.joinToString(", ")
+    }
+
+    // endregion
+
+    // region enum adapter
+
+    /**
+     * 생성 enum 마다 모르는 값을 `UNKNOWN` 으로 읽는 adapter 를 등록하는 `Moshi.Builder` 확장 함수를 만든다.
+     * 서버가 enum 값을 추가해도 이미 설치된 앱이 그 응답 전체를 파싱하지 못하는 일을 막는다.
+     */
+    private fun generateEnumAdapters(): GeneratedFile {
+        val body = buildString {
+            appendHeader(config.dtoPackage)
+            appendLine("import com.squareup.moshi.Moshi")
+            if (generatedEnums.isNotEmpty()) appendLine("import com.squareup.moshi.adapters.EnumJsonAdapter")
+            appendLine()
+            appendLine("/** 생성 enum 마다 스펙에 없는 값을 `$UNKNOWN_CONSTANT` 으로 읽는 adapter 를 등록한다. */")
+            appendLine("fun Moshi.Builder.$ENUM_ADAPTERS_FUNCTION(): Moshi.Builder = this")
+            if (generatedEnums.isNotEmpty()) {
+                generatedEnums.sorted().forEach { appendLine("    .addUnknownFallback($it::class.java, $it.$UNKNOWN_CONSTANT)") }
+                appendLine()
+                appendLine("private fun <T : Enum<T>> Moshi.Builder.addUnknownFallback(type: Class<T>, unknown: T): Moshi.Builder =")
+                appendLine("    add(type, EnumJsonAdapter.create(type).withUnknownFallback(unknown).nullSafe())")
+            }
+        }
+        return GeneratedFile(config.dtoPackage, ENUM_ADAPTERS_FILE_NAME, body)
     }
 
     // endregion
@@ -291,6 +327,7 @@ class OpenApiCodegen(
         if (scope == null || propName == null) fail("$where: DTO 프로퍼티가 아닌 곳의 enum 은 지원하지 않는다")
         val constants = values.map { it as String }
         constants.firstOrNull { !Naming.isValidEnumConstant(it) }?.let { fail("$where: enum 값 '$it' 은 Kotlin 식별자로 쓸 수 없다") }
+        if (UNKNOWN_CONSTANT in constants) fail("$where: enum 값 '$UNKNOWN_CONSTANT' 는 모르는 값의 fallback 상수와 겹친다")
         val enumName = Naming.enumTypeName(propName)
         if (enumName == scope.className) fail("$where: enum 이름 '$enumName' 이 클래스명과 같다")
         val previous = scope.enums.put(enumName, constants)
@@ -339,6 +376,9 @@ class OpenApiCodegen(
         val TYPE_KEYWORDS = setOf("properties", "items", "enum", "format", "additionalProperties")
         const val SCHEMA_REF_PREFIX = "#/components/schemas/"
         val SCHEMA_NAME = Regex("[A-Z][A-Za-z0-9_]*")
+        const val UNKNOWN_CONSTANT = "UNKNOWN"
+        const val ENUM_ADAPTERS_FUNCTION = "addGeneratedEnumAdapters"
+        const val ENUM_ADAPTERS_FILE_NAME = "GeneratedEnumAdapters.kt"
     }
 }
 

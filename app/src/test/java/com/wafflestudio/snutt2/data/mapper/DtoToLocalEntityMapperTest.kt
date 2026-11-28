@@ -1,6 +1,6 @@
 package com.wafflestudio.snutt2.data.mapper
 
-import com.squareup.moshi.Moshi
+import com.wafflestudio.snutt2.di.ApplicationModule
 import com.wafflestudio.snutt2.network.dto.openapi.TimetableBriefDto
 import com.wafflestudio.snutt2.network.dto.openapi.TimetableLegacyDto
 import com.wafflestudio.snutt2.network.dto.openapi.UserDto
@@ -23,7 +23,7 @@ import kotlin.test.assertEquals
  */
 class DtoToLocalEntityMapperTest {
 
-    private val moshi = Moshi.Builder().build()
+    private val moshi = ApplicationModule.provideMoshi()
 
     @Test
     fun `timetable response maps to TableLocalEntity`() {
