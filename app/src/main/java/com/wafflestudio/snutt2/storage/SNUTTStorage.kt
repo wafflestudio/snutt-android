@@ -24,16 +24,6 @@ class SNUTTStorage @Inject constructor(
     private val prefContext: PrefContext,
 ) {
 
-    val prefKeyUserId = PrefValue<Optional<String>>(
-        prefContext,
-        PrefOptionalValueMetaData(
-            domain = DOMAIN_SCOPE_LOGIN,
-            key = "pref_key_user_id",
-            type = String::class.java,
-            defaultValue = Optional.empty(),
-        ),
-    )
-
     val accessToken = PrefValue<String>(
         prefContext,
         PrefValueMetaData(
