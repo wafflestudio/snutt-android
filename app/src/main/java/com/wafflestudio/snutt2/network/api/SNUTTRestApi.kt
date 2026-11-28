@@ -24,8 +24,6 @@ import retrofit2.http.Query
  * Created by makesource on 2016. 1. 16..
  */
 interface SNUTTRestApi {
-    // API Basics and Auth
-    // API Timetable
     @GET("/v1/tables/{timetableId}/lecture/reminders")
     suspend fun _getTimetableReminders(
         @Path("timetableId") timetableId: String,
