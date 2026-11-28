@@ -5,28 +5,20 @@ import com.wafflestudio.snutt2.network.dto.DiaryQuestionnaireDto
 import com.wafflestudio.snutt2.network.dto.DiaryQuestionnaireRequestDto
 import com.wafflestudio.snutt2.network.dto.DiarySubmissionRequestDto
 import com.wafflestudio.snutt2.network.dto.DiaryTargetLectureDto
-import com.wafflestudio.snutt2.network.dto.GetBookmarkListResults
 import com.wafflestudio.snutt2.network.dto.GetCoursebookResults
-import com.wafflestudio.snutt2.network.dto.GetCoursebooksOfficialResults
 import com.wafflestudio.snutt2.network.dto.GetDailyClassTypesResults
-import com.wafflestudio.snutt2.network.dto.GetLectureReviewSummaryResult
 import com.wafflestudio.snutt2.network.dto.GetMyDiarySubmissionsResults
 import com.wafflestudio.snutt2.network.dto.GetNotificationCountResults
 import com.wafflestudio.snutt2.network.dto.GetNotificationResults
 import com.wafflestudio.snutt2.network.dto.GetPopupResults
 import com.wafflestudio.snutt2.network.dto.GetRemoteConfigResponse
 import com.wafflestudio.snutt2.network.dto.GetSemesterStatusResult
-import com.wafflestudio.snutt2.network.dto.GetTagListResults
 import com.wafflestudio.snutt2.network.dto.GetThemesResults
 import com.wafflestudio.snutt2.network.dto.GetTimetableRemindersResults
-import com.wafflestudio.snutt2.network.dto.GetVacancyLecturesResults
 import com.wafflestudio.snutt2.network.dto.OkResponseDto
 import com.wafflestudio.snutt2.network.dto.PatchThemeParams
 import com.wafflestudio.snutt2.network.dto.PatchThemeResults
-import com.wafflestudio.snutt2.network.dto.PostBookmarkParams
 import com.wafflestudio.snutt2.network.dto.PostCopyThemeResults
-import com.wafflestudio.snutt2.network.dto.PostSearchQueryParams
-import com.wafflestudio.snutt2.network.dto.PostSearchQueryResults
 import com.wafflestudio.snutt2.network.dto.PostThemeParams
 import com.wafflestudio.snutt2.network.dto.PostThemeResults
 import com.wafflestudio.snutt2.network.dto.PushPreferenceDto
@@ -35,7 +27,6 @@ import com.wafflestudio.snutt2.network.dto.TimetableLectureReminderDto
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
-import retrofit2.http.HTTP
 import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.PUT
@@ -56,17 +47,6 @@ interface SNUTTRestApi {
 
     @GET("/v1/notification/count")
     suspend fun _getNotificationCount(): GetNotificationCountResults
-
-    @GET("/v1/tags/{year}/{semester}")
-    suspend fun _getTagList(
-        @Path("year") year: Int,
-        @Path("semester") semester: Int,
-    ): GetTagListResults
-
-    @POST("/v1/search_query")
-    suspend fun _postSearchQuery(
-        @Body body: PostSearchQueryParams,
-    ): PostSearchQueryResults
 
     @GET("/v1/course_books")
     suspend fun _getCoursebook(): GetCoursebookResults
@@ -90,45 +70,8 @@ interface SNUTTRestApi {
         @Body body: PutTimetableLectureReminderParams,
     ): TimetableLectureReminderDto
 
-    @GET("/v1/course_books/official")
-    suspend fun _getCoursebooksOfficial(
-        @Query(value = "year") year: Long,
-        @Query(value = "semester") semester: Long,
-        @Query(value = "course_number") courseNumber: String,
-        @Query(value = "lecture_number") lectureNumber: String,
-    ): GetCoursebooksOfficialResults
-
     @GET("/v1/popups")
     suspend fun _getPopup(): GetPopupResults
-
-    @GET("/v1/bookmarks")
-    suspend fun _getBookmarkList(
-        @Query(value = "year") year: Long,
-        @Query(value = "semester") semester: Long,
-    ): GetBookmarkListResults
-
-    @POST("/v1/bookmarks/lecture")
-    suspend fun _addBookmark(
-        @Body body: PostBookmarkParams,
-    )
-
-    @HTTP(method = "DELETE", path = "/v1/bookmarks/lecture", hasBody = true)
-    suspend fun _deleteBookmark(
-        @Body body: PostBookmarkParams,
-    )
-
-    @GET("/v1/vacancy-notifications/lectures")
-    suspend fun _getVacancyLectures(): GetVacancyLecturesResults
-
-    @POST("/v1/vacancy-notifications/lectures/{lectureId}")
-    suspend fun _postVacancyLecture(
-        @Path("lectureId") lectureId: String,
-    )
-
-    @DELETE("/v1/vacancy-notifications/lectures/{lectureId}")
-    suspend fun _deleteVacancyLecture(
-        @Path("lectureId") lectureId: String,
-    )
 
     @GET("/v1/configs")
     suspend fun _getRemoteConfig(): GetRemoteConfigResponse
@@ -161,11 +104,6 @@ interface SNUTTRestApi {
     suspend fun _getBuildings(
         @Query("places") places: String,
     ): BuildingsResponse
-
-    @GET("/v1/ev/lectures/{lectureId}/summary")
-    suspend fun _getLectureReviewSummary(
-        @Path("lectureId") lectureId: String,
-    ): GetLectureReviewSummaryResult
 
     @GET("/v1/push/preferences")
     suspend fun _getPushPreferences(): PushPreferenceDto

@@ -13,14 +13,15 @@ import com.wafflestudio.snutt2.domain.model.LocalLecture
 import com.wafflestudio.snutt2.domain.model.SearchedLecture
 import com.wafflestudio.snutt2.domain.model.SyllabusLecture
 import com.wafflestudio.snutt2.network.dto.CampusDto
-import com.wafflestudio.snutt2.network.dto.ClassTimeDto
 import com.wafflestudio.snutt2.network.dto.LectureBuildingDto
-import com.wafflestudio.snutt2.network.dto.LectureDto
+import com.wafflestudio.snutt2.network.dto.openapi.BookmarkLectureDto
 import com.wafflestudio.snutt2.network.dto.openapi.ClassPlaceAndTimeDto
 import com.wafflestudio.snutt2.network.dto.openapi.ClassPlaceAndTimeLegacyDto
 import com.wafflestudio.snutt2.network.dto.openapi.ClassPlaceAndTimeLegacyRequestDto
 import com.wafflestudio.snutt2.network.dto.openapi.ColorSet
 import com.wafflestudio.snutt2.network.dto.openapi.CustomTimetableLectureAddLegacyRequestDto
+import com.wafflestudio.snutt2.network.dto.openapi.LectureDto
+import com.wafflestudio.snutt2.network.dto.openapi.SnuttEvLectureSummaryDto
 import com.wafflestudio.snutt2.network.dto.openapi.TimetableLectureDto
 import com.wafflestudio.snutt2.network.dto.openapi.TimetableLectureLegacyDto
 import com.wafflestudio.snutt2.network.dto.openapi.TimetableLectureModifyLegacyRequestDto
@@ -32,32 +33,59 @@ import com.wafflestudio.snutt2.storage.model.LectureReviewLocalEntity
 import java.time.DayOfWeek
 import java.time.LocalTime
 
-// region 검색 강의 LectureDto → SearchedLecture
+// region 검색·빈자리 강의 LectureDto / 관심강좌 BookmarkLectureDto → SearchedLecture
 
 fun LectureDto.toSearchedLecture(): SearchedLecture = SearchedLecture(
-    id = id,
+    id = requireNotNull(_id),
     courseTitle = course_title,
     lectureSessions = class_time_json.map { it.toLectureSession() },
-    instructor = instructor,
+    instructor = instructor ?: "",
     credit = credit,
-    remark = remark,
+    remark = remark ?: "",
     classification = classification ?: "",
     department = department ?: "",
     academicYear = academic_year ?: "",
-    courseNumber = course_number ?: "",
-    lectureNumber = lecture_number ?: "",
+    courseNumber = course_number,
+    lectureNumber = lecture_number,
     category = category ?: "",
     categoryPre2025 = categoryPre2025 ?: "",
-    quota = quota,
-    freshmanQuota = freshmanQuota ?: 0, // TODO
-    registrationCount = registrationCount,
+    quota = quota?.toLong() ?: 0,
+    freshmanQuota = freshmanQuota?.toLong() ?: 0, // TODO
+    registrationCount = registrationCount.toLong(),
     wasFull = wasFull,
-    reviewInfo = LectureReviewInfo(
-        id = review?.id ?: "",
-        rating = review?.rating,
-        reviewCount = review?.reviewCount ?: 0,
-    ),
+    reviewInfo = snuttEvLecture.toLectureReviewInfo(),
 )
+
+// NOTE: 응답에 없는 registrationCount, wasFull, categoryPre2025 는 기본값을 넣는다.
+fun BookmarkLectureDto.toSearchedLecture(): SearchedLecture = SearchedLecture(
+    id = requireNotNull(_id),
+    courseTitle = course_title,
+    lectureSessions = class_time_json.map { it.toLectureSession() },
+    instructor = instructor ?: "",
+    credit = credit,
+    remark = remark ?: "",
+    classification = classification ?: "",
+    department = department ?: "",
+    academicYear = academic_year ?: "",
+    courseNumber = course_number,
+    lectureNumber = lecture_number,
+    category = category ?: "",
+    categoryPre2025 = "",
+    quota = quota?.toLong() ?: 0,
+    freshmanQuota = freshmanQuota?.toLong() ?: 0, // TODO
+    registrationCount = 0,
+    wasFull = false,
+    reviewInfo = snuttEvLecture.toLectureReviewInfo(),
+)
+
+fun SnuttEvLectureSummaryDto.toDomain(): LectureReviewInfo = LectureReviewInfo(
+    id = evLectureId.toString(),
+    rating = avgRating,
+    reviewCount = evaluationCount.toInt(),
+)
+
+private fun SnuttEvLectureSummaryDto?.toLectureReviewInfo(): LectureReviewInfo = this?.toDomain()
+    ?: LectureReviewInfo(id = "", rating = null, reviewCount = 0)
 
 // endregion
 
@@ -232,13 +260,14 @@ fun CampusDto.toDomain(): Campus = when (this) {
 
 // region 내부 헬퍼
 
-private fun ClassTimeDto.toLectureSession(): LectureSession = LectureSession(
-    id = id,
+// NOTE: 응답에 없는 _id 는 null 이다.
+private fun ClassPlaceAndTimeLegacyDto.toLectureSession(): LectureSession = LectureSession(
+    id = null,
     // NOTE: DayOfWeek 는 1이 월요일이고, 우리 서버는 0이 월요일이다
     day = DayOfWeek.of(day + 1),
     startTime = LocalTime.ofSecondOfDay(startMinute * 60L),
     endTime = LocalTime.ofSecondOfDay(endMinute * 60L),
-    place = place,
+    place = place ?: "",
 )
 
 private fun ClassTimeLocalEntity.toLectureSession(): LectureSession = LectureSession(
