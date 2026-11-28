@@ -13,6 +13,7 @@ plugins {
     alias(libs.plugins.kotlinx.serialization)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.compose.screenshot)
+    id("snutt.openapi-codegen")
 }
 
 ktlint {
