@@ -14,7 +14,7 @@ import com.wafflestudio.snutt2.lib.android.createNewNetworkLog
 import com.wafflestudio.snutt2.lib.serializer.Serializer
 import com.wafflestudio.snutt2.network.AuthInterceptor
 import com.wafflestudio.snutt2.network.LanguageInterceptor
-import com.wafflestudio.snutt2.network.api.SNUTTRestApi
+import com.wafflestudio.snutt2.network.api.openapi.SNUTTRestApi
 import com.wafflestudio.snutt2.network.error.ErrorParsingCallAdapterFactory
 import com.wafflestudio.snutt2.storage.SNUTTStorage
 import com.wafflestudio.snutt2.storage.addNetworkLog
@@ -31,6 +31,7 @@ import retrofit2.converter.moshi.MoshiConverterFactory
 import java.io.File
 import javax.inject.Named
 import javax.inject.Singleton
+import com.wafflestudio.snutt2.network.api.SNUTTRestApi as HandwrittenSNUTTRestApi
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -126,6 +127,10 @@ object NetworkModule {
         .addConverterFactory(MoshiConverterFactory.create(moshi))
         .addCallAdapterFactory(ErrorParsingCallAdapterFactory(serializer))
         .build()
+
+    @Provides
+    @Singleton
+    fun provideHandwrittenSNUTTRestApi(@Named("Default") retrofit: Retrofit): HandwrittenSNUTTRestApi = retrofit.create(HandwrittenSNUTTRestApi::class.java)
 
     @Provides
     @Singleton
