@@ -2,9 +2,9 @@ package com.wafflestudio.snutt2.data.mapper
 
 import com.wafflestudio.snutt2.domain.model.Friend
 import com.wafflestudio.snutt2.domain.model.Nickname
-import com.wafflestudio.snutt2.network.dto.FriendDto
+import com.wafflestudio.snutt2.network.dto.openapi.FriendResponse
 
-fun FriendDto.toDomain(): Friend = Friend(
+fun FriendResponse.toDomain(): Friend = Friend(
     id = id,
     userId = userId,
     displayName = displayName,

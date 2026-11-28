@@ -5,17 +5,17 @@ import com.wafflestudio.snutt2.domain.model.PushPreferenceType
 import com.wafflestudio.snutt2.domain.model.PushPreferences
 import com.wafflestudio.snutt2.domain.model.User
 import com.wafflestudio.snutt2.domain.model.getString
-import com.wafflestudio.snutt2.network.dto.NicknameDto
 import com.wafflestudio.snutt2.network.dto.PushPreferenceDto
 import com.wafflestudio.snutt2.network.dto.PushPreferenceItemDto
-import com.wafflestudio.snutt2.network.dto.UserDto
+import com.wafflestudio.snutt2.network.dto.openapi.NicknameDto
+import com.wafflestudio.snutt2.network.dto.openapi.UserDto
 import com.wafflestudio.snutt2.storage.model.NicknameLocalEntity
 import com.wafflestudio.snutt2.storage.model.UserLocalEntity
 
 fun UserDto.toDomain(): User = User(
     email = email,
     localId = localId,
-    nickname = nickname?.let { Nickname(nickname = it.nickname, tag = it.tag) },
+    nickname = Nickname(nickname = nickname.nickname, tag = nickname.tag),
 )
 
 fun NicknameDto.toDomain(): Nickname = Nickname(nickname, tag)
@@ -27,7 +27,7 @@ fun UserDto.toLocalEntity(): UserLocalEntity = UserLocalEntity(
     email = email,
     localId = localId,
     fbName = fbName,
-    nickname = nickname?.toLocalEntity(),
+    nickname = nickname.toLocalEntity(),
 )
 
 fun NicknameDto.toLocalEntity(): NicknameLocalEntity = NicknameLocalEntity(

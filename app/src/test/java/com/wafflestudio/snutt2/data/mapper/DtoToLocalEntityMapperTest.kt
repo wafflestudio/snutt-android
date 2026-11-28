@@ -3,7 +3,7 @@ package com.wafflestudio.snutt2.data.mapper
 import com.squareup.moshi.Moshi
 import com.wafflestudio.snutt2.network.dto.SimpleTableDto
 import com.wafflestudio.snutt2.network.dto.TableDto
-import com.wafflestudio.snutt2.network.dto.UserDto
+import com.wafflestudio.snutt2.network.dto.openapi.UserDto
 import com.wafflestudio.snutt2.storage.model.ClassTimeLocalEntity
 import com.wafflestudio.snutt2.storage.model.ColorLocalEntity
 import com.wafflestudio.snutt2.storage.model.LectureLocalEntity

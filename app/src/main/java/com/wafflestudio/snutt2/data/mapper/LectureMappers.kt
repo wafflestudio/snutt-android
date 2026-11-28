@@ -12,15 +12,14 @@ import com.wafflestudio.snutt2.domain.model.LocalLecture
 import com.wafflestudio.snutt2.domain.model.SearchedLecture
 import com.wafflestudio.snutt2.domain.model.SyllabusLecture
 import com.wafflestudio.snutt2.network.dto.CampusDto
-import com.wafflestudio.snutt2.network.dto.ClassPlaceAndTimeDto
 import com.wafflestudio.snutt2.network.dto.ClassTimeDto
 import com.wafflestudio.snutt2.network.dto.ColorDto
-import com.wafflestudio.snutt2.network.dto.ColorSetDto
 import com.wafflestudio.snutt2.network.dto.LectureBuildingDto
 import com.wafflestudio.snutt2.network.dto.LectureDto
 import com.wafflestudio.snutt2.network.dto.LectureReviewDto
-import com.wafflestudio.snutt2.network.dto.SnuttEvLectureIdDto
-import com.wafflestudio.snutt2.network.dto.TimetableLectureDto
+import com.wafflestudio.snutt2.network.dto.openapi.ClassPlaceAndTimeDto
+import com.wafflestudio.snutt2.network.dto.openapi.ColorSet
+import com.wafflestudio.snutt2.network.dto.openapi.TimetableLectureDto
 import com.wafflestudio.snutt2.network.dto.parseHexColor
 import com.wafflestudio.snutt2.storage.model.ClassTimeLocalEntity
 import com.wafflestudio.snutt2.storage.model.ColorLocalEntity
@@ -228,9 +227,7 @@ fun LectureReviewDto.toLocalEntity(): LectureReviewLocalEntity = LectureReviewLo
 
 // endregion
 
-// region TimetableLectureDto ↔ Lecture
-
-fun TimetableLectureDto.toDomain(): Lecture = if (snuttEvLecture != null) toSearchedLecture() else toLocalLecture()
+// region TimetableLectureDto → Lecture
 
 fun TimetableLectureDto.toLocalLecture(): LocalLecture = if (lectureId != null) {
     SyllabusLecture(
@@ -250,7 +247,7 @@ fun TimetableLectureDto.toLocalLecture(): LocalLecture = if (lectureId != null) 
         quota = quota?.toLong() ?: 0,
         freshmanQuota = freshmanQuota?.toLong() ?: 0,
         originalLectureId = lectureId,
-        color = colorSetDtoToLectureColor(colorIndex, color),
+        color = colorSetToLectureColor(colorIndex, color),
     )
 } else {
     CustomLecture(
@@ -260,87 +257,9 @@ fun TimetableLectureDto.toLocalLecture(): LocalLecture = if (lectureId != null) 
         instructor = instructor ?: "",
         credit = credit ?: 0,
         remark = remark ?: "",
-        color = colorSetDtoToLectureColor(colorIndex, color),
+        color = colorSetToLectureColor(colorIndex, color),
     )
 }
-
-fun TimetableLectureDto.toSearchedLecture(): SearchedLecture = SearchedLecture(
-    id = id ?: "",
-    courseTitle = courseTitle,
-    lectureSessions = classPlaceAndTimes.map { it.toLectureSession(id ?: "") },
-    instructor = instructor ?: "",
-    credit = credit ?: 0,
-    remark = remark ?: "",
-    classification = classification ?: "",
-    department = department ?: "",
-    academicYear = academicYear ?: "",
-    courseNumber = courseNumber ?: "",
-    lectureNumber = lectureNumber ?: "",
-    category = category ?: "",
-    categoryPre2025 = categoryPre2025 ?: "",
-    quota = quota?.toLong() ?: 0,
-    freshmanQuota = freshmanQuota?.toLong() ?: 0,
-    registrationCount = 0L,
-    wasFull = false,
-    reviewInfo = LectureReviewInfo(
-        id = snuttEvLecture?.evLectureId?.toString() ?: "",
-        rating = 0.0,
-        reviewCount = 0,
-    ),
-)
-
-fun Lecture.toTimetableLectureDto(): TimetableLectureDto = when (this) {
-    is LocalLecture -> toTimetableLectureDto()
-    is SearchedLecture -> toTimetableLectureDto()
-}
-
-fun LocalLecture.toTimetableLectureDto(): TimetableLectureDto = TimetableLectureDto(
-    id = id,
-    lectureId = if (this is SyllabusLecture) originalLectureId else null,
-    classification = if (this is SyllabusLecture) classification else null,
-    department = if (this is SyllabusLecture) department else null,
-    academicYear = if (this is SyllabusLecture) academicYear else null,
-    courseNumber = if (this is SyllabusLecture) courseNumber else null,
-    lectureNumber = if (this is SyllabusLecture) lectureNumber else null,
-    courseTitle = courseTitle,
-    credit = credit,
-    classPlaceAndTimes = lectureSessions.map { it.toClassPlaceAndTimeDto() },
-    instructor = instructor,
-    quota = if (this is SyllabusLecture) quota.toInt() else 0,
-    freshmanQuota = if (this is SyllabusLecture) freshmanQuota.toInt() else null,
-    remark = remark,
-    category = if (this is SyllabusLecture) category else null,
-    categoryPre2025 = if (this is SyllabusLecture) categoryPre2025 else null,
-    colorIndex = lectureColorToColorIndex(color),
-    color = lectureColorToColorSetDto(color),
-    snuttEvLecture = null,
-)
-
-fun SearchedLecture.toTimetableLectureDto(): TimetableLectureDto = TimetableLectureDto(
-    id = id,
-    lectureId = null,
-    classification = classification,
-    department = department,
-    academicYear = academicYear,
-    courseNumber = courseNumber,
-    lectureNumber = lectureNumber,
-    courseTitle = courseTitle,
-    credit = credit,
-    classPlaceAndTimes = lectureSessions.map { it.toClassPlaceAndTimeDto() },
-    instructor = instructor,
-    quota = quota.toInt(),
-    freshmanQuota = freshmanQuota.toInt(),
-    remark = remark,
-    category = category,
-    categoryPre2025 = categoryPre2025,
-    colorIndex = 0,
-    color = null,
-    snuttEvLecture = if (reviewInfo.id.isNotEmpty()) {
-        SnuttEvLectureIdDto(evLectureId = reviewInfo.id.toLongOrNull() ?: 0L)
-    } else {
-        null
-    },
-)
 
 // endregion
 
@@ -388,7 +307,7 @@ private fun ClassTimeLocalEntity.toLectureSession(): LectureSession = LectureSes
 private fun ClassPlaceAndTimeDto.toLectureSession(lectureId: String): LectureSession = LectureSession(
     id = lectureId,
     // NOTE: DayOfWeek 는 1이 월요일이고, 우리 서버는 0이 월요일이다
-    day = DayOfWeek.of(day.toInt() + 1),
+    day = DayOfWeek.of(day + 1),
     startTime = LocalTime.ofSecondOfDay(startMinute * 60L),
     endTime = LocalTime.ofSecondOfDay(endMinute * 60L),
     place = place ?: "",
@@ -403,14 +322,6 @@ private fun LectureSession.toClassTimeDto(): ClassTimeDto = ClassTimeDto(
     endMinute = endTime.hour * 60 + endTime.minute,
 )
 
-private fun LectureSession.toClassPlaceAndTimeDto(): ClassPlaceAndTimeDto = ClassPlaceAndTimeDto(
-    // NOTE: DayOfWeek 는 1이 월요일이고, 우리 서버는 0이 월요일이다
-    day = (day.value - 1).toString(),
-    place = place,
-    startMinute = startTime.hour * 60 + startTime.minute,
-    endMinute = endTime.hour * 60 + endTime.minute,
-)
-
 private fun colorToLectureColor(colorIndex: Int, fgRaw: String?, bgRaw: String?): LectureColor = if (colorIndex == 0) {
     LectureColor.Custom(
         foreground = fgRaw?.let { parseHexColor(it) } ?: 0xFFFFFFFF.toInt(),
@@ -420,7 +331,7 @@ private fun colorToLectureColor(colorIndex: Int, fgRaw: String?, bgRaw: String?)
     LectureColor.BuiltIn(colorIndex = colorIndex - 1)
 }
 
-private fun colorSetDtoToLectureColor(colorIndex: Int, color: ColorSetDto?): LectureColor = if (colorIndex == 0) {
+private fun colorSetToLectureColor(colorIndex: Int, color: ColorSet?): LectureColor = if (colorIndex == 0) {
     LectureColor.Custom(
         foreground = color?.fg?.let { parseHexColor(it) } ?: 0xFFFFFFFF.toInt(),
         background = color?.bg?.let { parseHexColor(it) } ?: 0xFFFFFFFF.toInt(),
@@ -434,11 +345,6 @@ private fun lectureColorToColorIndex(color: LectureColor): Int = ((color as? Lec
 private fun lectureColorToColorDto(color: LectureColor): ColorDto = when (color) {
     is LectureColor.Custom -> ColorDto(fgColor = color.foreground, bgColor = color.background)
     is LectureColor.BuiltIn -> ColorDto()
-}
-
-private fun lectureColorToColorSetDto(color: LectureColor): ColorSetDto? = when (color) {
-    is LectureColor.Custom -> ColorSetDto(fgColor = color.foreground, bgColor = color.background)
-    is LectureColor.BuiltIn -> null
 }
 
 // endregion

@@ -12,7 +12,7 @@ import com.wafflestudio.snutt2.network.dto.ColorDto
 import com.wafflestudio.snutt2.network.dto.SimpleTableDto
 import com.wafflestudio.snutt2.network.dto.TableDto
 import com.wafflestudio.snutt2.network.dto.ThemeDto
-import com.wafflestudio.snutt2.network.dto.TimetableDto
+import com.wafflestudio.snutt2.network.dto.openapi.TimetableDto
 import com.wafflestudio.snutt2.network.dto.parseHexColor
 import com.wafflestudio.snutt2.storage.model.SimpleTableLocalEntity
 import com.wafflestudio.snutt2.storage.model.TableLocalEntity
@@ -37,11 +37,11 @@ fun TableDto.toDomain(): Table {
 
 fun TimetableDto.toDomain(): Table {
     val themeRef = themeId?.let { ThemeReference.Custom(it) }
-        ?: ThemeReference.BuiltIn(theme.toIntOrNull() ?: 0)
+        ?: ThemeReference.BuiltIn(theme)
     return Table(
         summary = TableSummary(
             id = id ?: "",
-            courseBook = CourseBook(semester.toLongOrNull() ?: 1, year.toLong()),
+            courseBook = CourseBook(semester.toLong(), year.toLong()),
             title = title,
             totalCredit = 0, // TimetableDto에는 totalCredit 정보가 없음
             isPrimary = isPrimary,
@@ -115,25 +115,6 @@ fun Table.toTableDto(): TableDto = TableDto(
     theme = when (val ref = themeRef) {
         is ThemeReference.BuiltIn -> ref.code
         is ThemeReference.Custom -> 0 // FIXME: Custom theme의 경우 기본값 사용
-    },
-    themeId = when (val ref = themeRef) {
-        is ThemeReference.Custom -> ref.themeId
-        is ThemeReference.BuiltIn -> null
-    },
-    isPrimary = summary.isPrimary,
-)
-
-fun Table.toTimetableDto(userId: String): TimetableDto = TimetableDto(
-    id = summary.id,
-    userId = userId,
-    year = summary.courseBook.year.toInt(),
-    semester = summary.courseBook.semester.toString(),
-    title = summary.title,
-    lectures = lectures.map { it.toTimetableLectureDto() },
-    updatedAt = "", // FIXME: Table에 updatedAt 정보 없음
-    theme = when (val ref = themeRef) {
-        is ThemeReference.BuiltIn -> ref.code.toString()
-        is ThemeReference.Custom -> "0" // FIXME: Custom theme의 경우 기본값 사용
     },
     themeId = when (val ref = themeRef) {
         is ThemeReference.Custom -> ref.themeId
