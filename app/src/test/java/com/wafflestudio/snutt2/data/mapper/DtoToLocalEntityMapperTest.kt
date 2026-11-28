@@ -1,8 +1,8 @@
 package com.wafflestudio.snutt2.data.mapper
 
 import com.squareup.moshi.Moshi
-import com.wafflestudio.snutt2.network.dto.SimpleTableDto
-import com.wafflestudio.snutt2.network.dto.TableDto
+import com.wafflestudio.snutt2.network.dto.openapi.TimetableBriefDto
+import com.wafflestudio.snutt2.network.dto.openapi.TimetableLegacyDto
 import com.wafflestudio.snutt2.network.dto.openapi.UserDto
 import com.wafflestudio.snutt2.storage.model.ClassTimeLocalEntity
 import com.wafflestudio.snutt2.storage.model.ColorLocalEntity
@@ -140,7 +140,7 @@ class DtoToLocalEntityMapperTest {
             isPrimary = true,
         )
 
-        val dto = moshi.adapter(TableDto::class.java).fromJson(json)!!
+        val dto = moshi.adapter(TimetableLegacyDto::class.java).fromJson(json)!!
         assertEquals(expected, dto.toLocalEntity())
     }
 
@@ -160,7 +160,7 @@ class DtoToLocalEntityMapperTest {
             isPrimary = false,
         )
 
-        val dto = moshi.adapter(SimpleTableDto::class.java).fromJson(json)!!
+        val dto = moshi.adapter(TimetableBriefDto::class.java).fromJson(json)!!
         assertEquals(expected, dto.toLocalEntity())
     }
 

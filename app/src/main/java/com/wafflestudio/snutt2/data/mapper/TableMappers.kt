@@ -9,31 +9,17 @@ import com.wafflestudio.snutt2.domain.model.TableTheme
 import com.wafflestudio.snutt2.domain.model.ThemeColor
 import com.wafflestudio.snutt2.domain.model.ThemeReference
 import com.wafflestudio.snutt2.network.dto.ColorDto
-import com.wafflestudio.snutt2.network.dto.SimpleTableDto
-import com.wafflestudio.snutt2.network.dto.TableDto
 import com.wafflestudio.snutt2.network.dto.ThemeDto
+import com.wafflestudio.snutt2.network.dto.openapi.TimetableBriefDto
 import com.wafflestudio.snutt2.network.dto.openapi.TimetableDto
+import com.wafflestudio.snutt2.network.dto.openapi.TimetableLegacyDto
 import com.wafflestudio.snutt2.network.dto.parseHexColor
 import com.wafflestudio.snutt2.storage.model.SimpleTableLocalEntity
 import com.wafflestudio.snutt2.storage.model.TableLocalEntity
 
-// region TableDto / TimetableDto / SimpleTableDto → Table / TableSummary
+// region TimetableLegacyDto / TimetableDto / TimetableBriefDto → Table / LocalEntity
 
-fun TableDto.toDomain(): Table {
-    val themeRef = themeId?.let { ThemeReference.Custom(it) }
-        ?: ThemeReference.BuiltIn(theme)
-    return Table(
-        summary = TableSummary(
-            id = id,
-            courseBook = CourseBook(semester, year),
-            title = title,
-            totalCredit = totalCredit ?: 0,
-            isPrimary = isPrimary,
-        ),
-        lectures = lectureList.map { it.toLocalLecture() },
-        themeRef = themeRef,
-    )
-}
+fun TimetableLegacyDto.toDomain(): Table = toLocalEntity().toDomain()
 
 fun TimetableDto.toDomain(): Table {
     val themeRef = themeId?.let { ThemeReference.Custom(it) }
@@ -51,32 +37,25 @@ fun TimetableDto.toDomain(): Table {
     )
 }
 
-fun SimpleTableDto.toDomain(): TableSummary = TableSummary(
-    id = id,
-    courseBook = CourseBook(semester, year),
+fun TimetableBriefDto.toLocalEntity(): SimpleTableLocalEntity = SimpleTableLocalEntity(
+    id = _id,
+    year = year.toLong(),
+    semester = semester.toLong(),
     title = title,
-    totalCredit = totalCredit ?: 0,
+    updatedAt = updated_at,
+    totalCredit = total_credit,
     isPrimary = isPrimary,
 )
 
-fun SimpleTableDto.toLocalEntity(): SimpleTableLocalEntity = SimpleTableLocalEntity(
-    id = id,
-    year = year,
-    semester = semester,
+// NOTE: 응답에 total_credit 이 없다.
+fun TimetableLegacyDto.toLocalEntity(): TableLocalEntity = TableLocalEntity(
+    id = requireNotNull(_id),
+    year = year.toLong(),
+    semester = semester.toLong(),
     title = title,
-    updatedAt = updatedAt,
-    totalCredit = totalCredit,
-    isPrimary = isPrimary,
-)
-
-fun TableDto.toLocalEntity(): TableLocalEntity = TableLocalEntity(
-    id = id,
-    year = year,
-    semester = semester,
-    title = title,
-    lectureList = lectureList.map { it.toLocalEntity() },
-    updatedAt = updatedAt,
-    totalCredit = totalCredit,
+    lectureList = lecture_list.map { it.toLocalEntity() },
+    updatedAt = updated_at,
+    totalCredit = null,
     theme = theme,
     themeId = themeId,
     isPrimary = isPrimary,
@@ -97,31 +76,6 @@ fun TableLocalEntity.toDomain(): Table {
         themeRef = themeRef,
     )
 }
-
-// endregion
-
-// region Table → TableDto / TimetableDto
-
-// FIXME: 리팩토링 전 컴포넌트(TableState) 사용을 위한 임시 변환 함수
-// updatedAt 등 일부 필드는 기본값 사용
-fun Table.toTableDto(): TableDto = TableDto(
-    id = summary.id,
-    year = summary.courseBook.year,
-    semester = summary.courseBook.semester,
-    title = summary.title,
-    lectureList = lectures.map { it.toLectureDto() },
-    updatedAt = "", // FIXME: Table에 updatedAt 정보 없음
-    totalCredit = summary.totalCredit,
-    theme = when (val ref = themeRef) {
-        is ThemeReference.BuiltIn -> ref.code
-        is ThemeReference.Custom -> 0 // FIXME: Custom theme의 경우 기본값 사용
-    },
-    themeId = when (val ref = themeRef) {
-        is ThemeReference.Custom -> ref.themeId
-        is ThemeReference.BuiltIn -> null
-    },
-    isPrimary = summary.isPrimary,
-)
 
 // endregion
 

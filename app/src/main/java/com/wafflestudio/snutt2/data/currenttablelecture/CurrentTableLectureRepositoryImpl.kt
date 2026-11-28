@@ -1,18 +1,17 @@
 package com.wafflestudio.snutt2.data.currenttablelecture
 
 import com.wafflestudio.snutt2.data.Result
-import com.wafflestudio.snutt2.data.mapper.toLectureDto
+import com.wafflestudio.snutt2.data.mapper.toAddLegacyRequest
 import com.wafflestudio.snutt2.data.mapper.toLocalEntity
 import com.wafflestudio.snutt2.data.mapper.toLocalLecture
+import com.wafflestudio.snutt2.data.mapper.toModifyLegacyRequest
 import com.wafflestudio.snutt2.domain.Unknown
 import com.wafflestudio.snutt2.domain.model.CustomLecture
 import com.wafflestudio.snutt2.domain.model.Lecture
 import com.wafflestudio.snutt2.domain.model.LocalLecture
 import com.wafflestudio.snutt2.domain.model.SearchedLecture
-import com.wafflestudio.snutt2.network.api.SNUTTRestApi
-import com.wafflestudio.snutt2.network.dto.LectureDto
-import com.wafflestudio.snutt2.network.dto.PostCustomLectureParams
-import com.wafflestudio.snutt2.network.dto.PostLectureParams
+import com.wafflestudio.snutt2.network.api.openapi.SNUTTRestApi
+import com.wafflestudio.snutt2.network.dto.openapi.ForcedReq
 import com.wafflestudio.snutt2.network.error.toDomainError
 import com.wafflestudio.snutt2.storage.SNUTTStorage
 import com.wafflestudio.snutt2.storage.model.toOptional
@@ -29,7 +28,7 @@ class CurrentTableLectureRepositoryImpl @Inject constructor(
         val prevTable = storage.lastViewedTable.get().value
             ?: return Result.Success(Unit)
         try {
-            val response = api._postAddLecture(prevTable.id, lecture.id, PostLectureParams(isForced))
+            val response = api.post_v1_tables__timetableId_lecture__lectureId(prevTable.id, lecture.id, body = ForcedReq(is_forced = isForced))
             storage.lastViewedTable.update(response.toLocalEntity().toOptional())
             return Result.Success(Unit)
         } catch (e: Exception) {
@@ -41,7 +40,7 @@ class CurrentTableLectureRepositoryImpl @Inject constructor(
         val prevTable = storage.lastViewedTable.get().value
             ?: return Result.Success(Unit)
         try {
-            val response = api._deleteLecture(prevTable.id, lecture.id)
+            val response = api.delete_v1_tables__timetableId_lecture__timetableLectureId(prevTable.id, lecture.id)
             storage.lastViewedTable.update(response.toLocalEntity().toOptional())
             return Result.Success(Unit)
         } catch (e: Exception) {
@@ -57,7 +56,7 @@ class CurrentTableLectureRepositoryImpl @Inject constructor(
             ?.id ?: return Result.Success(Unit)
 
         return try {
-            val response = api._deleteLecture(table.id, lectureId)
+            val response = api.delete_v1_tables__timetableId_lecture__timetableLectureId(table.id, lectureId)
             storage.lastViewedTable.update(response.toLocalEntity().toOptional())
             Result.Success(Unit)
         } catch (e: Exception) {
@@ -69,9 +68,11 @@ class CurrentTableLectureRepositoryImpl @Inject constructor(
         val prevTable = storage.lastViewedTable.get().value
             ?: return Result.Success(Unit)
         try {
-            val params = lecture.toLectureDto().toParams()
-            params.isForced = isForced
-            val response = api._putLecture(prevTable.id, lecture.id, params)
+            val response = api.put_v1_tables__timetableId_lecture__timetableLectureId(
+                prevTable.id,
+                lecture.id,
+                body = lecture.toModifyLegacyRequest(isForced),
+            )
             storage.lastViewedTable.update(response.toLocalEntity().toOptional())
             return Result.Success(Unit)
         } catch (e: Exception) {
@@ -83,9 +84,9 @@ class CurrentTableLectureRepositoryImpl @Inject constructor(
         val prevTable = storage.lastViewedTable.get().value
             ?: return Result.Fail(Unknown("", ""))
         try {
-            val response = api._resetLecture(prevTable.id, lecture.id)
+            val response = api.put_v1_tables__timetableId_lecture__timetableLectureId_reset(prevTable.id, lecture.id, body = ForcedReq(is_forced = false))
             storage.lastViewedTable.update(response.toLocalEntity().toOptional())
-            val resetLecture = response.lectureList.find { it.id == lecture.id }!!.toLocalLecture()
+            val resetLecture = response.lecture_list.find { it._id == lecture.id }!!.toLocalLecture()
             return Result.Success(resetLecture)
         } catch (e: Exception) {
             return Result.Fail(e.toDomainError())
@@ -96,28 +97,11 @@ class CurrentTableLectureRepositoryImpl @Inject constructor(
         val prevTable = storage.lastViewedTable.get().value
             ?: return Result.Fail(Unknown("", ""))
         return try {
-            val params = lecture.toLectureDto().toParams().also { it.isForced = isForced }
-            val response = api._postCustomLecture(prevTable.id, params)
+            val response = api.post_v1_tables__timetableId_lecture(prevTable.id, body = lecture.toAddLegacyRequest(isForced))
             storage.lastViewedTable.update(response.toLocalEntity().toOptional())
             Result.Success(Unit)
         } catch (e: Exception) {
             Result.Fail(e.toDomainError())
         }
     }
-
-    private fun LectureDto.toParams() = PostCustomLectureParams(
-        id = id,
-        course_title = course_title,
-        instructor = instructor,
-        colorIndex = colorIndex,
-        color = color,
-        department = department,
-        academic_year = academic_year,
-        credit = credit,
-        classification = classification,
-        category = category,
-        categoryPre2025 = categoryPre2025,
-        remark = remark,
-        class_time_json = class_time_json,
-    )
 }
