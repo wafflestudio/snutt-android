@@ -1,6 +1,6 @@
-# DTO 교체 작업 메모 (자명한 항목)
+# DTO 교체 기록: 자명하게 처리한 차이
 
-손 작성 DTO·`SNUTTRestApi` 를 생성 코드(`network.dto.openapi`, `network.api.openapi`)로 교체할 때 논의 없이 처리하는 항목. 논의가 필요한 항목은 `docs/dto-migration-issues.md`.
+손 작성 DTO·`SNUTTRestApi` 를 생성 코드(`network.dto.openapi`, `network.api.openapi`)로 교체하면서, 스펙과 손 작성 코드의 차이 중 논의 없이 처리한 항목과 그 처리 방식. 논의를 거쳐 결정한 항목은 `docs/dto-migration-issues.md`.
 
 기준: `snutt` dev 스펙. 2026-11-28 기준 dev 와 prod 스펙은 동일하다.
 
