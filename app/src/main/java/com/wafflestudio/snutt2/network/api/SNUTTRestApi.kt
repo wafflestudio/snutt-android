@@ -1,13 +1,7 @@
 package com.wafflestudio.snutt2.network.api
 
 import com.wafflestudio.snutt2.network.dto.BuildingsResponse
-import com.wafflestudio.snutt2.network.dto.DiaryQuestionnaireDto
-import com.wafflestudio.snutt2.network.dto.DiaryQuestionnaireRequestDto
-import com.wafflestudio.snutt2.network.dto.DiarySubmissionRequestDto
-import com.wafflestudio.snutt2.network.dto.DiaryTargetLectureDto
 import com.wafflestudio.snutt2.network.dto.GetCoursebookResults
-import com.wafflestudio.snutt2.network.dto.GetDailyClassTypesResults
-import com.wafflestudio.snutt2.network.dto.GetMyDiarySubmissionsResults
 import com.wafflestudio.snutt2.network.dto.GetNotificationCountResults
 import com.wafflestudio.snutt2.network.dto.GetNotificationResults
 import com.wafflestudio.snutt2.network.dto.GetPopupResults
@@ -15,7 +9,6 @@ import com.wafflestudio.snutt2.network.dto.GetRemoteConfigResponse
 import com.wafflestudio.snutt2.network.dto.GetSemesterStatusResult
 import com.wafflestudio.snutt2.network.dto.GetThemesResults
 import com.wafflestudio.snutt2.network.dto.GetTimetableRemindersResults
-import com.wafflestudio.snutt2.network.dto.OkResponseDto
 import com.wafflestudio.snutt2.network.dto.PatchThemeParams
 import com.wafflestudio.snutt2.network.dto.PatchThemeResults
 import com.wafflestudio.snutt2.network.dto.PostCopyThemeResults
@@ -115,31 +108,4 @@ interface SNUTTRestApi {
 
     @GET("/v1/semesters/status")
     suspend fun _getSemesterStatus(): GetSemesterStatusResult
-
-    @POST("/v1/diary")
-    suspend fun _submitDiary(
-        @Body body: DiarySubmissionRequestDto,
-    ): OkResponseDto
-
-    @GET("/v1/diary/dailyClassTypes")
-    suspend fun _getDailyClassTypes(): GetDailyClassTypesResults
-
-    @GET("/v1/diary/my")
-    suspend fun _getMyDiarySubmissions(): GetMyDiarySubmissionsResults
-
-    @GET("/v1/diary/target")
-    suspend fun _getDiaryTargetLecture(
-        @Query("year") year: Int,
-        @Query("semester") semester: Int,
-    ): DiaryTargetLectureDto
-
-    @POST("/v1/diary/questionnaire")
-    suspend fun _getQuestionnaireFromActivities(
-        @Body body: DiaryQuestionnaireRequestDto,
-    ): DiaryQuestionnaireDto
-
-    @DELETE("/v1/diary/{id}")
-    suspend fun _removeDiarySubmission(
-        @Path("id") id: String,
-    ): OkResponseDto
 }
