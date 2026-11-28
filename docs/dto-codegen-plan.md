@@ -54,7 +54,7 @@
 ### 타입
 
 - 스펙의 `required` 필드는 non-null, 그 외는 `T? = null` 이다.
-- enum 은 Moshi 기본 enum adapter 로 직렬화한다.
+- 생성 enum 에는 `UNKNOWN` 상수를 추가하고, 모르는 값은 `UNKNOWN` 으로 읽는다. `UNKNOWN` 은 생성 DTO 에만 있고 DTO → 도메인 mapper 가 걸러낸다.
 
 ## 주요 의사결정
 
@@ -65,7 +65,7 @@
 - **`@Json(name)` 을 붙이지 않는다.** 프로퍼티명이 서버 필드명과 같고, Moshi codegen 은 프로퍼티명을 컴파일 시점에 adapter 에 문자열로 넣으므로 R8 난독화의 영향을 받지 않는다. 모든 필드에 `@Json` 을 붙이던 기존 관례는 Moshi reflection 사용 시절의 것이다.
 - **생성기는 외부 라이브러리 없이 buildSrc 에 둔다.** swagger-parser·KotlinPoet 을 buildSrc 에 넣으면 build script classpath 에 올라가 AGP 등 다른 플러그인의 의존성과 충돌할 수 있다. Gradle 에 포함된 `JsonSlurper` 로 스펙을 읽고, 포맷은 `ktlintFormat` 에 맡긴다.
 - **출력 패키지명에 `generated` 를 쓰지 않는다.** app 의 ktlint 설정이 `**/generated/**` 를 제외하기 때문이다.
-- **enum fallback 을 두지 않는다.** 서버는 기존 응답의 enum 에 값을 추가하지 않는다는 전제다.
+- **enum 에 `UNKNOWN` fallback 을 둔다.** 클라이언트와 합의하고 배포 순서를 지켜 서버가 enum 값을 추가해도, 이미 설치된 구버전 앱은 새 값을 받는다(예: 2025-10 푸시 설정 `DIARY`). fallback 은 Moshi 에 의존하는 처리이므로 network 레이어에 가두고, 도메인에는 `UNKNOWN` 이 존재하지 않는다.
 
 ## 남은 작업
 
