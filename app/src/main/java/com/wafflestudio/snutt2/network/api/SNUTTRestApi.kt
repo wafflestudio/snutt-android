@@ -1,12 +1,7 @@
 package com.wafflestudio.snutt2.network.api
 
 import com.wafflestudio.snutt2.network.dto.BuildingsResponse
-import com.wafflestudio.snutt2.network.dto.GetCoursebookResults
-import com.wafflestudio.snutt2.network.dto.GetNotificationCountResults
-import com.wafflestudio.snutt2.network.dto.GetNotificationResults
-import com.wafflestudio.snutt2.network.dto.GetPopupResults
 import com.wafflestudio.snutt2.network.dto.GetRemoteConfigResponse
-import com.wafflestudio.snutt2.network.dto.GetSemesterStatusResult
 import com.wafflestudio.snutt2.network.dto.GetThemesResults
 import com.wafflestudio.snutt2.network.dto.GetTimetableRemindersResults
 import com.wafflestudio.snutt2.network.dto.PatchThemeParams
@@ -31,19 +26,6 @@ import retrofit2.http.Query
  */
 interface SNUTTRestApi {
     // API Basics and Auth
-    @GET("/v1/notification")
-    suspend fun _getNotification(
-        @Query(value = "limit") limit: Int,
-        @Query(value = "offset") offset: Int,
-        @Query(value = "explicit") explicit: Int,
-    ): GetNotificationResults
-
-    @GET("/v1/notification/count")
-    suspend fun _getNotificationCount(): GetNotificationCountResults
-
-    @GET("/v1/course_books")
-    suspend fun _getCoursebook(): GetCoursebookResults
-
     // API Timetable
     @GET("/v1/tables/{timetableId}/lecture/reminders")
     suspend fun _getTimetableReminders(
@@ -62,9 +44,6 @@ interface SNUTTRestApi {
         @Path("timetableLectureId") timetableLectureId: String,
         @Body body: PutTimetableLectureReminderParams,
     ): TimetableLectureReminderDto
-
-    @GET("/v1/popups")
-    suspend fun _getPopup(): GetPopupResults
 
     @GET("/v1/configs")
     suspend fun _getRemoteConfig(): GetRemoteConfigResponse
@@ -105,7 +84,4 @@ interface SNUTTRestApi {
     suspend fun _postPushPreferences(
         @Body pushPreferences: PushPreferenceDto,
     )
-
-    @GET("/v1/semesters/status")
-    suspend fun _getSemesterStatus(): GetSemesterStatusResult
 }
