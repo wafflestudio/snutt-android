@@ -13,7 +13,6 @@ import com.wafflestudio.snutt2.network.dto.PushPreferenceDto
 import com.wafflestudio.snutt2.network.dto.PutTimetableLectureReminderParams
 import com.wafflestudio.snutt2.network.dto.TimetableLectureReminderDto
 import retrofit2.http.Body
-import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.PATCH
 import retrofit2.http.POST
@@ -55,11 +54,6 @@ interface SNUTTRestApi {
     suspend fun _postTheme(
         @Body body: PostThemeParams,
     ): PostThemeResults
-
-    @DELETE("/v1/themes/{themeId}")
-    suspend fun _deleteTheme(
-        @Path("themeId") themeId: String,
-    )
 
     @PATCH("/v1/themes/{themeId}")
     suspend fun _patchTheme(
