@@ -12,14 +12,13 @@ import com.wafflestudio.snutt2.domain.model.LectureSyllabusInfo
 import com.wafflestudio.snutt2.domain.model.LocalLecture
 import com.wafflestudio.snutt2.domain.model.SearchedLecture
 import com.wafflestudio.snutt2.domain.model.SyllabusLecture
-import com.wafflestudio.snutt2.network.dto.CampusDto
-import com.wafflestudio.snutt2.network.dto.LectureBuildingDto
 import com.wafflestudio.snutt2.network.dto.openapi.BookmarkLectureDto
 import com.wafflestudio.snutt2.network.dto.openapi.ClassPlaceAndTimeDto
 import com.wafflestudio.snutt2.network.dto.openapi.ClassPlaceAndTimeLegacyDto
 import com.wafflestudio.snutt2.network.dto.openapi.ClassPlaceAndTimeLegacyRequestDto
 import com.wafflestudio.snutt2.network.dto.openapi.ColorSet
 import com.wafflestudio.snutt2.network.dto.openapi.CustomTimetableLectureAddLegacyRequestDto
+import com.wafflestudio.snutt2.network.dto.openapi.LectureBuilding
 import com.wafflestudio.snutt2.network.dto.openapi.LectureDto
 import com.wafflestudio.snutt2.network.dto.openapi.SnuttEvLectureSummaryDto
 import com.wafflestudio.snutt2.network.dto.openapi.TimetableLectureDto
@@ -236,23 +235,31 @@ fun TimetableLectureDto.toLocalLecture(): LocalLecture = if (lectureId != null) 
 
 // endregion
 
-// region LectureBuildingDto → Building
+// region LectureBuilding → Building
 
-fun LectureBuildingDto.toDomain(): Building = Building(
-    campus = campus.toDomain(),
-    buildingNumber = buildingNumber,
-    buildingNameKor = buildingNameKor ?: "",
-    buildingNameEng = buildingNameEng ?: "",
-    coordinate = GeoCoordinate(
-        latitude = locationInDMS.latitude,
-        longitude = locationInDMS.longitude,
-    ),
-)
+// NOTE: Building 은 지도에 표시할 수 있는 강의동이다. 좌표(locationInDMS)가 없거나 캠퍼스를 모르는 강의동은 제외한다.
+fun List<LectureBuilding>.toDomain(): List<Building> = mapNotNull { it.toDomainOrNull() }
 
-fun CampusDto.toDomain(): Campus = when (this) {
-    CampusDto.GWANAK -> Campus.GWANAK
-    CampusDto.YEONGEON -> Campus.YEONGEON
-    CampusDto.PYEONGCHANG -> Campus.PYEONGCHANG
+private fun LectureBuilding.toDomainOrNull(): Building? {
+    val location = locationInDMS ?: return null
+    val campus = campus.toDomainOrNull() ?: return null
+    return Building(
+        campus = campus,
+        buildingNumber = buildingNumber,
+        buildingNameKor = buildingNameKor,
+        buildingNameEng = buildingNameEng,
+        coordinate = GeoCoordinate(
+            latitude = location.latitude,
+            longitude = location.longitude,
+        ),
+    )
+}
+
+private fun LectureBuilding.Campus.toDomainOrNull(): Campus? = when (this) {
+    LectureBuilding.Campus.GWANAK -> Campus.GWANAK
+    LectureBuilding.Campus.YEONGEON -> Campus.YEONGEON
+    LectureBuilding.Campus.PYEONGCHANG -> Campus.PYEONGCHANG
+    LectureBuilding.Campus.UNKNOWN -> null
 }
 
 // endregion

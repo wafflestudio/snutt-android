@@ -1,6 +1,5 @@
 package com.wafflestudio.snutt2.network.api
 
-import com.wafflestudio.snutt2.network.dto.BuildingsResponse
 import com.wafflestudio.snutt2.network.dto.GetThemesResults
 import com.wafflestudio.snutt2.network.dto.GetTimetableRemindersResults
 import com.wafflestudio.snutt2.network.dto.PatchThemeParams
@@ -17,7 +16,6 @@ import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
-import retrofit2.http.Query
 
 /**
  * Created by makesource on 2016. 1. 16..
@@ -59,11 +57,6 @@ interface SNUTTRestApi {
     suspend fun _postCopyTheme(
         @Path("themeId") themeId: String,
     ): PostCopyThemeResults
-
-    @GET("/v1/buildings")
-    suspend fun _getBuildings(
-        @Query("places") places: String,
-    ): BuildingsResponse
 
     @GET("/v1/push/preferences")
     suspend fun _getPushPreferences(): PushPreferenceDto
