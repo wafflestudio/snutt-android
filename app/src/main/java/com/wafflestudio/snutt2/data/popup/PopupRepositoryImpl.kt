@@ -2,8 +2,8 @@ package com.wafflestudio.snutt2.data.popup
 
 import com.wafflestudio.snutt2.data.Result
 import com.wafflestudio.snutt2.domain.model.Popup
-import com.wafflestudio.snutt2.network.api.SNUTTRestApi
-import com.wafflestudio.snutt2.network.dto.GetPopupResults
+import com.wafflestudio.snutt2.network.api.openapi.SNUTTRestApi
+import com.wafflestudio.snutt2.network.dto.openapi.PopupResponse
 import com.wafflestudio.snutt2.network.error.toDomainError
 import com.wafflestudio.snutt2.storage.SNUTTStorage
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,7 +25,7 @@ class PopupRepositoryImpl @Inject constructor(
     override suspend fun ensurePopupsFetched(): Result<Unit> {
         if (_popups.value != null) return Result.Success(Unit)
         return try {
-            val visiblePopups = api._getPopup().popups
+            val visiblePopups = api.get_v1_popups().content
                 .filter { popup ->
                     val expireMillis: Long? = storage.shownPopupIdsAndTimestamp.get()[popup.key]
                     val currentMillis = System.currentTimeMillis()
@@ -69,9 +69,9 @@ class PopupRepositoryImpl @Inject constructor(
     }
 }
 
-private fun GetPopupResults.Popup.toDomain(): Popup = Popup(
+private fun PopupResponse.toDomain(): Popup = Popup(
     key = key,
     imageUri = imageUri,
     linkUrl = linkUrl,
-    hideDays = popupHideDays,
+    hideDays = hiddenDays,
 )

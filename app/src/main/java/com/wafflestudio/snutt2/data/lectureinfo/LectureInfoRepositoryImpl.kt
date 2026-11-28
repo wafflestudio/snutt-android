@@ -8,14 +8,16 @@ import com.wafflestudio.snutt2.domain.model.Lecture
 import com.wafflestudio.snutt2.domain.model.LectureReviewInfo
 import com.wafflestudio.snutt2.domain.model.LectureSyllabusInfo
 import com.wafflestudio.snutt2.domain.model.SyllabusLecture
-import com.wafflestudio.snutt2.network.api.SNUTTRestApi
+import com.wafflestudio.snutt2.network.api.openapi.SNUTTRestApi
 import com.wafflestudio.snutt2.network.error.toDomainError
 import javax.inject.Inject
 import javax.inject.Singleton
+import com.wafflestudio.snutt2.network.api.SNUTTRestApi as HandwrittenSNUTTRestApi
 
 @Singleton
 class LectureInfoRepositoryImpl @Inject constructor(
     private val api: SNUTTRestApi,
+    private val handwrittenApi: HandwrittenSNUTTRestApi,
 ) : LectureInfoRepository {
 
     override suspend fun getSyllabusUrl(
@@ -23,7 +25,7 @@ class LectureInfoRepositoryImpl @Inject constructor(
         lecture: LectureSyllabusInfo,
     ): Result<String> {
         try {
-            val url = api._getCoursebooksOfficial(courseBook.year, courseBook.semester, lecture.courseNumber, lecture.lectureNumber).url
+            val url = api.get_v1_course____books_official(courseBook.year.toInt(), courseBook.semester.toInt(), lecture.courseNumber, lecture.lectureNumber).url
             return Result.Success(url)
         } catch (e: Exception) {
             return Result.Fail(e.toDomainError())
@@ -32,8 +34,8 @@ class LectureInfoRepositoryImpl @Inject constructor(
 
     override suspend fun getReviewInfo(lecture: SyllabusLecture): Result<LectureReviewInfo?> {
         try {
-            val dto = api._getLectureReviewSummary(lecture.originalLectureId)
-            return Result.Success(LectureReviewInfo(id = dto.id, rating = dto.rating, reviewCount = dto.reviewCount ?: 0))
+            val dto = api.get_v1_ev_lectures__lectureId_summary(lecture.originalLectureId)
+            return Result.Success(dto.toDomain())
         } catch (e: Exception) {
             return Result.Fail(e.toDomainError())
         }
@@ -43,7 +45,7 @@ class LectureInfoRepositoryImpl @Inject constructor(
         val joined = lecture.lectureSessions.map { it.place }.distinct().joinToString(",")
         if (joined.isBlank()) return Result.Success(emptyList())
         try {
-            val response = api._getBuildings(joined)
+            val response = handwrittenApi._getBuildings(joined)
             return Result.Success(response.content.map { it.toDomain() })
         } catch (e: Exception) {
             return Result.Fail(e.toDomainError())
