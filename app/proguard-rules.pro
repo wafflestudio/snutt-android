@@ -14,6 +14,7 @@
 # SharedPreference 직렬화 ABI: Moshi 가 enum 을 enum.name 으로 직렬화하므로 value 이름이 변하면
 # 기존 사용자 기기에 저장된 JSON 과 매칭이 깨진다. @JsonClass 가 붙은 enum 은 Moshi 번들 룰이
 # 보호하지만 (META-INF/proguard/moshi.pro), 어노테이션 없는 enum 도 명시 보존한다.
+# 생성 enum 의 UNKNOWN fallback(EnumJsonAdapter) 도 상수 이름으로 field 를 reflection 조회하므로 field 이름 보존이 필요하다.
 -keepclassmembers enum com.wafflestudio.snutt2.network.dto.** {
     **[] values();
     <fields>;

@@ -12,12 +12,10 @@ import com.wafflestudio.snutt2.network.api.openapi.SNUTTRestApi
 import com.wafflestudio.snutt2.network.error.toDomainError
 import javax.inject.Inject
 import javax.inject.Singleton
-import com.wafflestudio.snutt2.network.api.SNUTTRestApi as HandwrittenSNUTTRestApi
 
 @Singleton
 class LectureInfoRepositoryImpl @Inject constructor(
     private val api: SNUTTRestApi,
-    private val handwrittenApi: HandwrittenSNUTTRestApi,
 ) : LectureInfoRepository {
 
     override suspend fun getSyllabusUrl(
@@ -45,8 +43,8 @@ class LectureInfoRepositoryImpl @Inject constructor(
         val joined = lecture.lectureSessions.map { it.place }.distinct().joinToString(",")
         if (joined.isBlank()) return Result.Success(emptyList())
         try {
-            val response = handwrittenApi._getBuildings(joined)
-            return Result.Success(response.content.map { it.toDomain() })
+            val response = api.get_v1_buildings(joined)
+            return Result.Success(response.content.toDomain())
         } catch (e: Exception) {
             return Result.Fail(e.toDomainError())
         }

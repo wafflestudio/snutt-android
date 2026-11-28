@@ -8,11 +8,11 @@ import com.wafflestudio.snutt2.domain.model.TableSummary
 import com.wafflestudio.snutt2.domain.model.TableTheme
 import com.wafflestudio.snutt2.domain.model.ThemeColor
 import com.wafflestudio.snutt2.domain.model.ThemeReference
-import com.wafflestudio.snutt2.network.dto.ColorDto
-import com.wafflestudio.snutt2.network.dto.ThemeDto
+import com.wafflestudio.snutt2.network.dto.openapi.ColorSet
 import com.wafflestudio.snutt2.network.dto.openapi.TimetableBriefDto
 import com.wafflestudio.snutt2.network.dto.openapi.TimetableDto
 import com.wafflestudio.snutt2.network.dto.openapi.TimetableLegacyDto
+import com.wafflestudio.snutt2.network.dto.openapi.TimetableThemeDto
 import com.wafflestudio.snutt2.storage.model.SimpleTableLocalEntity
 import com.wafflestudio.snutt2.storage.model.TableLocalEntity
 
@@ -78,22 +78,28 @@ fun TableLocalEntity.toDomain(): Table {
 
 // endregion
 
-// region ThemeDto / ColorDto → TableTheme / ThemeColor
+// region TimetableThemeDto / ColorSet ↔ TableTheme / ThemeColor
 
-fun ThemeDto.toTableTheme(): TableTheme = if (isCustom != false) {
+// NOTE: 모르는 status(UNKNOWN)는 마켓에서 받은 테마가 아닌 것으로 본다.
+fun TimetableThemeDto.toTableTheme(): TableTheme = if (isCustom) {
     CustomTheme(
         id = id!!,
-        name = name ?: "",
+        name = name,
         colors = colors?.map { it.toThemeColor() } ?: emptyList(),
-        isFromMarket = status == "DOWNLOADED",
+        isFromMarket = status == TimetableThemeDto.Status.DOWNLOADED,
     )
 } else {
-    BuiltInTheme.fromCode(theme ?: 0)
+    BuiltInTheme.fromCode(theme)
 }
 
-fun ColorDto.toThemeColor(): ThemeColor = ThemeColor(
-    foreground = fgRaw?.let { parseHexColor(it) } ?: 0xFFFFFFFF.toInt(),
-    background = bgRaw?.let { parseHexColor(it) } ?: 0xFFFFFFFF.toInt(),
+fun ColorSet.toThemeColor(): ThemeColor = ThemeColor(
+    foreground = fg?.let { parseHexColor(it) } ?: 0xFFFFFFFF.toInt(),
+    background = bg?.let { parseHexColor(it) } ?: 0xFFFFFFFF.toInt(),
+)
+
+fun ThemeColor.toColorSet(): ColorSet = ColorSet(
+    fg = "#%06X".format(0xFFFFFF and foreground),
+    bg = "#%06X".format(0xFFFFFF and background),
 )
 
 // endregion

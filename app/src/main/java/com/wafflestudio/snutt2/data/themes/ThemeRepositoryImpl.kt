@@ -1,25 +1,23 @@
 package com.wafflestudio.snutt2.data.themes
 
 import com.wafflestudio.snutt2.data.Result
+import com.wafflestudio.snutt2.data.mapper.toColorSet
 import com.wafflestudio.snutt2.data.mapper.toTableTheme
 import com.wafflestudio.snutt2.domain.model.BuiltInTheme
 import com.wafflestudio.snutt2.domain.model.CustomTheme
 import com.wafflestudio.snutt2.domain.model.ThemeColor
 import com.wafflestudio.snutt2.network.api.openapi.SNUTTRestApi
-import com.wafflestudio.snutt2.network.dto.ColorDto
-import com.wafflestudio.snutt2.network.dto.PatchThemeParams
-import com.wafflestudio.snutt2.network.dto.PostThemeParams
+import com.wafflestudio.snutt2.network.dto.openapi.TimetableThemeAddRequestDto
+import com.wafflestudio.snutt2.network.dto.openapi.TimetableThemeModifyRequestDto
 import com.wafflestudio.snutt2.network.error.toDomainError
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import javax.inject.Inject
 import javax.inject.Singleton
-import com.wafflestudio.snutt2.network.api.SNUTTRestApi as HandwrittenSNUTTRestApi
 
 @Singleton
 class ThemeRepositoryImpl @Inject constructor(
     private val api: SNUTTRestApi,
-    private val handwrittenApi: HandwrittenSNUTTRestApi,
 ) : ThemeRepository {
 
     private val _customThemes = MutableStateFlow<List<CustomTheme>>(emptyList())
@@ -31,9 +29,9 @@ class ThemeRepositoryImpl @Inject constructor(
     override fun getTheme(themeId: String): CustomTheme = _customThemes.value.find { it.id == themeId } ?: CustomTheme.Default
 
     override suspend fun fetchThemes(): Result<Unit> = try {
-        handwrittenApi._getThemes().let { themes ->
+        api.get_v1_themes().let { themes ->
             _customThemes.value =
-                themes.filter { it.isCustom == true }.map { it.toTableTheme() as CustomTheme }
+                themes.filter { it.isCustom }.map { it.toTableTheme() as CustomTheme }
             _builtInThemes.value = (0..5).map { code ->
                 BuiltInTheme.fromCode(code)
             }
@@ -45,7 +43,7 @@ class ThemeRepositoryImpl @Inject constructor(
 
     override suspend fun createTheme(name: String, colors: List<ThemeColor>): Result<CustomTheme> = try {
         val newTheme =
-            handwrittenApi._postTheme(PostThemeParams(name = name, colors = colors.map { ColorDto(it.foreground, it.background) }))
+            api.post_v1_themes(TimetableThemeAddRequestDto(name = name, colors = colors.map { it.toColorSet() }))
                 .toTableTheme() as CustomTheme
         _customThemes.value = _customThemes.value.toMutableList().apply { add(0, newTheme) }
         Result.Success(newTheme)
@@ -58,11 +56,11 @@ class ThemeRepositoryImpl @Inject constructor(
         name: String,
         colors: List<ThemeColor>,
     ): Result<CustomTheme> = try {
-        val newTheme = handwrittenApi._patchTheme(
+        val newTheme = api.patch_v1_themes__themeId(
             themeId = themeId,
-            patchThemeParams = PatchThemeParams(
+            body = TimetableThemeModifyRequestDto(
                 name = name,
-                colors = colors.map { ColorDto(it.foreground, it.background) },
+                colors = colors.map { it.toColorSet() },
             ),
         ).toTableTheme() as CustomTheme
         _customThemes.value = _customThemes.value.toMutableList().apply {
@@ -74,7 +72,7 @@ class ThemeRepositoryImpl @Inject constructor(
     }
 
     override suspend fun copyTheme(themeId: String): Result<Unit> = try {
-        val newTheme = handwrittenApi._postCopyTheme(themeId = themeId).toTableTheme() as CustomTheme
+        val newTheme = api.post_v1_themes__themeId_copy(themeId = themeId).toTableTheme() as CustomTheme
         _customThemes.value = _customThemes.value.toMutableList().apply { add(0, newTheme) }
         Result.Success(Unit)
     } catch (e: Exception) {

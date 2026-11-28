@@ -3,15 +3,14 @@ package com.wafflestudio.snutt2.data.tables
 import com.wafflestudio.snutt2.data.Result
 import com.wafflestudio.snutt2.data.mapper.toDomain
 import com.wafflestudio.snutt2.data.mapper.toLocalEntity
+import com.wafflestudio.snutt2.data.mapper.toModifyRequestDto
 import com.wafflestudio.snutt2.domain.model.CourseBook
 import com.wafflestudio.snutt2.domain.model.LectureReminderOffset
 import com.wafflestudio.snutt2.domain.model.LectureWithReminderOption
 import com.wafflestudio.snutt2.domain.model.Table
 import com.wafflestudio.snutt2.domain.model.TableSummary
 import com.wafflestudio.snutt2.domain.model.TimetableLectureReminders
-import com.wafflestudio.snutt2.domain.model.toOffsetString
 import com.wafflestudio.snutt2.network.api.openapi.SNUTTRestApi
-import com.wafflestudio.snutt2.network.dto.PutTimetableLectureReminderParams
 import com.wafflestudio.snutt2.network.dto.openapi.TimetableAddRequestDto
 import com.wafflestudio.snutt2.network.dto.openapi.TimetableModifyRequestDto
 import com.wafflestudio.snutt2.network.dto.openapi.TimetableModifyThemeRequestDto
@@ -23,13 +22,11 @@ import kotlinx.coroutines.ExperimentalForInheritanceCoroutinesApi
 import kotlinx.coroutines.flow.StateFlow
 import javax.inject.Inject
 import javax.inject.Singleton
-import com.wafflestudio.snutt2.network.api.SNUTTRestApi as HandwrittenSNUTTRestApi
 
 @OptIn(ExperimentalForInheritanceCoroutinesApi::class)
 @Singleton
 class TableRepositoryImpl @Inject constructor(
     private val api: SNUTTRestApi,
-    private val handwrittenApi: HandwrittenSNUTTRestApi,
     private val snuttStorage: SNUTTStorage,
 ) : TableRepository {
 
@@ -238,7 +235,7 @@ class TableRepositoryImpl @Inject constructor(
 
     override suspend fun getTimetableReminders(timetableId: String): Result<TimetableLectureReminders> {
         try {
-            val timetableReminders = handwrittenApi._getTimetableReminders(timetableId)
+            val timetableReminders = api.get_v1_tables__timetableId_lecture_reminders(timetableId)
             val reminderTable = api.get_v1_tables__timetableId(timetableId)
             val lecturesWithReminderOption = timetableReminders.map { it.toDomain() }
             val result = reminderTable.lecture_list.map { lecture ->
@@ -262,7 +259,8 @@ class TableRepositoryImpl @Inject constructor(
         lectureId: String,
     ): Result<LectureWithReminderOption> {
         try {
-            val result = handwrittenApi._getTimetableLectureReminder(timetableId, lectureId)
+            // NOTE: 리마인더가 지정된 적 없는 강의는 빈 응답이 와서 EOFException 이 나고, ExceptionMapper 에서 DomainError.EOF 로 변환한다.
+            val result = api.get_v1_tables__timetableId_lecture__timetableLectureId_reminder(timetableId, lectureId)
             return Result.Success(result.toDomain())
         } catch (e: Exception) {
             return Result.Fail(e.toDomainError())
@@ -275,7 +273,7 @@ class TableRepositoryImpl @Inject constructor(
         offset: LectureReminderOffset,
     ): Result<LectureWithReminderOption> {
         try {
-            val result = handwrittenApi._putTimetableLectureReminder(timetableId, lectureId, PutTimetableLectureReminderParams(offset.toOffsetString())).toDomain()
+            val result = api.put_v1_tables__timetableId_lecture__timetableLectureId_reminder(timetableId, lectureId, offset.toModifyRequestDto()).toDomain()
             return Result.Success(result)
         } catch (e: Exception) {
             return Result.Fail(e.toDomainError())

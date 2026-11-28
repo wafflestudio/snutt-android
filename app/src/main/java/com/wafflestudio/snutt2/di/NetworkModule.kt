@@ -31,7 +31,6 @@ import retrofit2.converter.moshi.MoshiConverterFactory
 import java.io.File
 import javax.inject.Named
 import javax.inject.Singleton
-import com.wafflestudio.snutt2.network.api.SNUTTRestApi as HandwrittenSNUTTRestApi
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -127,10 +126,6 @@ object NetworkModule {
         .addConverterFactory(MoshiConverterFactory.create(moshi))
         .addCallAdapterFactory(ErrorParsingCallAdapterFactory(serializer))
         .build()
-
-    @Provides
-    @Singleton
-    fun provideHandwrittenSNUTTRestApi(@Named("Default") retrofit: Retrofit): HandwrittenSNUTTRestApi = retrofit.create(HandwrittenSNUTTRestApi::class.java)
 
     @Provides
     @Singleton

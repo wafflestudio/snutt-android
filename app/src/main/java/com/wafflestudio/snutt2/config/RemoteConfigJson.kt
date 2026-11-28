@@ -1,10 +1,16 @@
-package com.wafflestudio.snutt2.network.dto
+package com.wafflestudio.snutt2.config
 
 import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
 
+/**
+ * `GET /v1/configs` 응답을 클라이언트가 정한 구조로 읽는 파싱 모델.
+ *
+ * 서버는 config 값의 구조를 모르고 그대로 전달하므로 스펙에 타입이 없다(생성 함수는 `Map<String, Any?>` 를 반환한다).
+ * 키별 구조와 기본값은 클라이언트가 정하며, [RemoteConfigImpl] 밖으로 노출하지 않는다.
+ */
 @JsonClass(generateAdapter = true)
-data class RemoteConfigDto(
+data class RemoteConfigJson(
     @param:Json(name = "vacancyNotificationBanner") val vacancyBannerConfig: VacancyBannerConfig = VacancyBannerConfig(
         false,
     ),
