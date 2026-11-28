@@ -1,43 +1,21 @@
 package com.wafflestudio.snutt2.network.api
 
 import com.wafflestudio.snutt2.network.dto.GetThemesResults
-import com.wafflestudio.snutt2.network.dto.GetTimetableRemindersResults
 import com.wafflestudio.snutt2.network.dto.PatchThemeParams
 import com.wafflestudio.snutt2.network.dto.PatchThemeResults
 import com.wafflestudio.snutt2.network.dto.PostCopyThemeResults
 import com.wafflestudio.snutt2.network.dto.PostThemeParams
 import com.wafflestudio.snutt2.network.dto.PostThemeResults
-import com.wafflestudio.snutt2.network.dto.PutTimetableLectureReminderParams
-import com.wafflestudio.snutt2.network.dto.TimetableLectureReminderDto
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.PATCH
 import retrofit2.http.POST
-import retrofit2.http.PUT
 import retrofit2.http.Path
 
 /**
  * Created by makesource on 2016. 1. 16..
  */
 interface SNUTTRestApi {
-    @GET("/v1/tables/{timetableId}/lecture/reminders")
-    suspend fun _getTimetableReminders(
-        @Path("timetableId") timetableId: String,
-    ): GetTimetableRemindersResults
-
-    @GET("/v1/tables/{timetableId}/lecture/{timetableLectureId}/reminder")
-    suspend fun _getTimetableLectureReminder(
-        @Path("timetableId") timetableId: String,
-        @Path("timetableLectureId") timetableLectureId: String,
-    ): TimetableLectureReminderDto
-
-    @PUT("/v1/tables/{timetableId}/lecture/{timetableLectureId}/reminder")
-    suspend fun _putTimetableLectureReminder(
-        @Path("timetableId") timetableId: String,
-        @Path("timetableLectureId") timetableLectureId: String,
-        @Body body: PutTimetableLectureReminderParams,
-    ): TimetableLectureReminderDto
-
     @GET("/v1/themes")
     suspend fun _getThemes(): GetThemesResults
 
