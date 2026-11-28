@@ -1,7 +1,6 @@
 package com.wafflestudio.snutt2.network.api
 
 import com.wafflestudio.snutt2.network.dto.BuildingsResponse
-import com.wafflestudio.snutt2.network.dto.GetRemoteConfigResponse
 import com.wafflestudio.snutt2.network.dto.GetThemesResults
 import com.wafflestudio.snutt2.network.dto.GetTimetableRemindersResults
 import com.wafflestudio.snutt2.network.dto.PatchThemeParams
@@ -41,9 +40,6 @@ interface SNUTTRestApi {
         @Path("timetableLectureId") timetableLectureId: String,
         @Body body: PutTimetableLectureReminderParams,
     ): TimetableLectureReminderDto
-
-    @GET("/v1/configs")
-    suspend fun _getRemoteConfig(): GetRemoteConfigResponse
 
     @GET("/v1/themes")
     suspend fun _getThemes(): GetThemesResults
