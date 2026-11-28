@@ -41,12 +41,10 @@ import javax.inject.Singleton
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.coroutines.suspendCoroutine
-import com.wafflestudio.snutt2.network.api.SNUTTRestApi as HandwrittenSNUTTRestApi
 
 @Singleton
 class UserRepositoryImpl @Inject constructor(
     private val api: SNUTTRestApi,
-    private val handwrittenApi: HandwrittenSNUTTRestApi,
     private val apiGoogle: SNUTTRestApiForGoogle,
     private val storage: SNUTTStorage,
     externalScope: CoroutineScope,
@@ -263,7 +261,7 @@ class UserRepositoryImpl @Inject constructor(
 
     override suspend fun getPushPreferences(): Result<PushPreferences> {
         try {
-            val result = handwrittenApi._getPushPreferences().toDomain()
+            val result = api.get_v1_push_preferences().toDomain()
             return Result.Success(result)
         } catch (e: Exception) {
             return Result.Fail(e.toDomainError())
@@ -272,7 +270,7 @@ class UserRepositoryImpl @Inject constructor(
 
     override suspend fun postPushPreferences(pushPreferences: PushPreferences): Result<Unit> {
         try {
-            handwrittenApi._postPushPreferences(pushPreferences.toDto())
+            api.post_v1_push_preferences(pushPreferences.toDto())
             return Result.Success(Unit)
         } catch (e: Exception) {
             return Result.Fail(e.toDomainError())

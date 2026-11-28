@@ -7,7 +7,6 @@ import com.wafflestudio.snutt2.network.dto.PatchThemeResults
 import com.wafflestudio.snutt2.network.dto.PostCopyThemeResults
 import com.wafflestudio.snutt2.network.dto.PostThemeParams
 import com.wafflestudio.snutt2.network.dto.PostThemeResults
-import com.wafflestudio.snutt2.network.dto.PushPreferenceDto
 import com.wafflestudio.snutt2.network.dto.PutTimetableLectureReminderParams
 import com.wafflestudio.snutt2.network.dto.TimetableLectureReminderDto
 import retrofit2.http.Body
@@ -57,12 +56,4 @@ interface SNUTTRestApi {
     suspend fun _postCopyTheme(
         @Path("themeId") themeId: String,
     ): PostCopyThemeResults
-
-    @GET("/v1/push/preferences")
-    suspend fun _getPushPreferences(): PushPreferenceDto
-
-    @POST("/v1/push/preferences")
-    suspend fun _postPushPreferences(
-        @Body pushPreferences: PushPreferenceDto,
-    )
 }
