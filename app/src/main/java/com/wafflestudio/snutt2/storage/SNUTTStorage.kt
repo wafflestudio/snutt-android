@@ -24,15 +24,10 @@ class SNUTTStorage @Inject constructor(
     private val prefContext: PrefContext,
 ) {
 
-    val prefKeyUserId = PrefValue<Optional<String>>(
-        prefContext,
-        PrefOptionalValueMetaData(
-            domain = DOMAIN_SCOPE_LOGIN,
-            key = "pref_key_user_id",
-            type = String::class.java,
-            defaultValue = Optional.empty(),
-        ),
-    )
+    init {
+        // 폐기된 키 (v1 userId 캐시). 구 기기에 남은 값을 지운다. 이 키 이름은 재사용하지 말 것.
+        prefContext.removeValue(DOMAIN_SCOPE_LOGIN, "pref_key_user_id")
+    }
 
     val accessToken = PrefValue<String>(
         prefContext,
