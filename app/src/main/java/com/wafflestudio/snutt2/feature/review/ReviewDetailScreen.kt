@@ -25,11 +25,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wafflestudio.snutt2.R
-import com.wafflestudio.snutt2.domain.model.review.ReviewedCourse
 import com.wafflestudio.snutt2.domain.model.review.LectureReview
+import com.wafflestudio.snutt2.domain.model.review.ReviewOrderBy
+import com.wafflestudio.snutt2.domain.model.review.ReviewedCourse
 import com.wafflestudio.snutt2.feature.review.components.ReviewDetailedCard
 import com.wafflestudio.snutt2.feature.review.components.ReviewEmptyReviewPrompt
-import com.wafflestudio.snutt2.domain.model.review.ReviewOrderBy
 import com.wafflestudio.snutt2.feature.review.components.ReviewSortSelector
 import com.wafflestudio.snutt2.feature.review.components.ReviewStarRating
 import com.wafflestudio.snutt2.feature.review.components.ReviewWriteButton

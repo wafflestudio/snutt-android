@@ -102,9 +102,9 @@ import com.wafflestudio.snutt2.network.dto.review.PostReviewReportParams
 import com.wafflestudio.snutt2.network.dto.review.PostReviewReportResults
 import com.wafflestudio.snutt2.network.dto.review.PostReviewResults
 import com.wafflestudio.snutt2.network.dto.review.ReviewTagGroupDto
+import com.wafflestudio.snutt2.network.dto.review.ReviewWithCourseBriefPageDto
 import com.wafflestudio.snutt2.network.dto.review.ReviewWithCourseIdDto
 import com.wafflestudio.snutt2.network.dto.review.ReviewWithCourseIdPageDto
-import com.wafflestudio.snutt2.network.dto.review.ReviewWithCourseBriefPageDto
 import com.wafflestudio.snutt2.network.dto.review.SearchTagGroupsDto
 import retrofit2.http.Body
 import retrofit2.http.DELETE
