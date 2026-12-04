@@ -52,11 +52,11 @@ class DeeplinkParser @Inject constructor(
         }
     }
 
-    private fun String.semesterStringToLong(): Long = when (this) {
+    private fun String.semesterStringToLong(): Long? = when (this) {
         "SPRING" -> 1L
         "SUMMER" -> 2L
         "AUTUMN" -> 3L
         "WINTER" -> 4L
-        else -> 0L
+        else -> null
     }
 }

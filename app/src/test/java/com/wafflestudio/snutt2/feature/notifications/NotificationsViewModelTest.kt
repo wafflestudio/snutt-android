@@ -217,7 +217,7 @@ class NotificationsViewModelTest {
     }
 
     @Test
-    fun `bookmark deeplink with unknown semester navigates with semester zero`() = runTest {
+    fun `bookmark deeplink with unknown semester emits no event`() = runTest {
         fakeNotificationRepository.notificationPagingDataFlow = flowOf(PagingData.empty())
         viewModel = createViewModel()
         val notification = TestFixtures.notification(
@@ -226,7 +226,7 @@ class NotificationsViewModelTest {
 
         viewModel.uiEvent.test {
             viewModel.onNotificationClick(notification)
-            assertEquals(NotificationUiEvent.NavigateToBookmarkLectureDetail("lecture-23", 2025L, 0L), awaitItem())
+            expectNoEvents()
         }
     }
 

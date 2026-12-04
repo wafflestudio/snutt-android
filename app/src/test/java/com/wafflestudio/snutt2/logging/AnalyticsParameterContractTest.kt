@@ -29,8 +29,8 @@ class AnalyticsParameterContractTest {
     @Test
     fun `search event retains query and quarter keys`() {
         assertEquals(
-            mapOf("query" to "운영체제 & network", "quarter" to "2026-2"),
-            AnalyticsEvent.SearchLecture(SearchLectureParameter("운영체제 & network", "2026-2")).getExtraParameters().values(),
+            mapOf("query" to "운영체제 & network", "quarter" to "2"),
+            AnalyticsEvent.SearchLecture(SearchLectureParameter("운영체제 & network", "2")).getExtraParameters().values(),
         )
     }
 
@@ -47,9 +47,9 @@ class AnalyticsParameterContractTest {
     @Test
     fun `timetable event includes a provided timetable ID`() {
         assertEquals(
-            mapOf("lecture_id" to "lecture-42", "timetable_id" to "table-73", "referrer" to "lectureDetail"),
+            mapOf("lecture_id" to "lecture-42", "timetable_id" to "table-73", "referrer" to "bookmark"),
             AnalyticsEvent.AddToTimetable(
-                AddToTimetableParameter("lecture-42", "table-73", LectureActionReferrer.LectureDetail),
+                AddToTimetableParameter("lecture-42", "table-73", LectureActionReferrer.Bookmark),
             ).getExtraParameters().values(),
         )
     }
