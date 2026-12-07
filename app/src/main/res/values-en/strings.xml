@@ -181,6 +181,7 @@
     <string name="review_input_min_count">(at least 20 characters)</string>
     <string name="review_view_all">View all reviews</string>
     <string name="review_first_review">Be the first to review this course!</string>
+    <string name="review_taken_courses_title">Courses taken in %s</string>
     <string name="review_my_reviews">My reviews</string>
     <string name="review_detail_title">Review details</string>
     <string name="review_write_title">Write a review</string>
