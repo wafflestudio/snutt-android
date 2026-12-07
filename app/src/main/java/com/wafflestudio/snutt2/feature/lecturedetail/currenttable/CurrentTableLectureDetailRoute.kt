@@ -208,8 +208,8 @@ fun CurrentTableLectureDetailRoute(
                 onAddSession = vm::addSession,
                 onSyllabus = vm::openSyllabus,
                 onReview = {
-                    uiState.reviewInfo?.id?.let { reviewId ->
-                        onNavigateToReview(reviewId, vm.getLoggingLectureId())
+                    uiState.reviewInfo?.courseId?.let { courseId ->
+                        onNavigateToReview(courseId.value.toString(), vm.getLoggingLectureId())
                     }
                 },
                 onDelete = { vm.requestDeleteLecture() },

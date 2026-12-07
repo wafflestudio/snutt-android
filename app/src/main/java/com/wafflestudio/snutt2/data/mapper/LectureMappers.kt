@@ -11,6 +11,7 @@ import com.wafflestudio.snutt2.domain.model.LectureSession
 import com.wafflestudio.snutt2.domain.model.LocalLecture
 import com.wafflestudio.snutt2.domain.model.SearchedLecture
 import com.wafflestudio.snutt2.domain.model.SyllabusLecture
+import com.wafflestudio.snutt2.domain.model.review.CourseId
 import com.wafflestudio.snutt2.network.dto.CampusDto
 import com.wafflestudio.snutt2.network.dto.ClassPlaceAndTimeDto
 import com.wafflestudio.snutt2.network.dto.ClassTimeDto
@@ -115,9 +116,9 @@ fun LectureDto.toSearchedLecture(): SearchedLecture = SearchedLecture(
     freshmanQuota = freshmanQuota ?: 0, // TODO
     registrationCount = registrationCount,
     wasFull = wasFull,
-    reviewInfo = LectureReviewInfo(
-        id = review?.id ?: "",
-        rating = review?.rating,
+    reviewInfo = lectureReviewInfoOf(
+        evLectureId = review?.id,
+        avgRating = review?.rating,
         reviewCount = review?.reviewCount ?: 0,
     ),
 )
@@ -173,7 +174,7 @@ fun SearchedLecture.toLectureDto(): LectureDto = LectureDto(
     registrationCount = registrationCount,
     wasFull = wasFull,
     review = LectureReviewDto(
-        id = reviewInfo.id,
+        id = reviewInfo.courseId?.value?.toString() ?: "",
         rating = reviewInfo.rating,
         reviewCount = reviewInfo.reviewCount,
     ),
@@ -282,9 +283,9 @@ fun TimetableLectureDto.toSearchedLecture(): SearchedLecture = SearchedLecture(
     freshmanQuota = freshmanQuota?.toLong() ?: 0,
     registrationCount = 0L,
     wasFull = false,
-    reviewInfo = LectureReviewInfo(
-        id = snuttEvLecture?.evLectureId?.toString() ?: "",
-        rating = 0.0,
+    reviewInfo = lectureReviewInfoOf(
+        evLectureId = snuttEvLecture?.evLectureId?.toString(),
+        avgRating = null,
         reviewCount = 0,
     ),
 )
@@ -335,11 +336,7 @@ fun SearchedLecture.toTimetableLectureDto(): TimetableLectureDto = TimetableLect
     categoryPre2025 = categoryPre2025,
     colorIndex = 0,
     color = null,
-    snuttEvLecture = if (reviewInfo.id.isNotEmpty()) {
-        SnuttEvLectureIdDto(evLectureId = reviewInfo.id.toLongOrNull() ?: 0L)
-    } else {
-        null
-    },
+    snuttEvLecture = reviewInfo.courseId?.let { SnuttEvLectureIdDto(evLectureId = it.value) },
 )
 
 // endregion
@@ -442,3 +439,16 @@ private fun lectureColorToColorSetDto(color: LectureColor): ColorSetDto? = when 
 }
 
 // endregion
+
+/**
+ * 서버의 강의평 강좌 ID(evLectureId)와 평점으로 [LectureReviewInfo] 를 만든다. 모든 DTO → [LectureReviewInfo] 생성은 이 함수만 거친다.
+ * 강좌 ID 가 없거나 강의평이 0개면 평점은 null 로 둔다.
+ */
+internal fun lectureReviewInfoOf(evLectureId: String?, avgRating: Double?, reviewCount: Int): LectureReviewInfo {
+    val courseId = evLectureId?.toLongOrNull()?.let(::CourseId)
+    return LectureReviewInfo(
+        courseId = courseId,
+        rating = avgRating.takeIf { courseId != null && reviewCount > 0 },
+        reviewCount = reviewCount,
+    )
+}

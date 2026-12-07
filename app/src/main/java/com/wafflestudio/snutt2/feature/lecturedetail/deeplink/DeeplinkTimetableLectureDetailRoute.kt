@@ -122,8 +122,8 @@ fun DeeplinkTimetableLectureDetailRoute(
                     onAddSession = {},
                     onSyllabus = vm::openSyllabus,
                     onReview = {
-                        state.reviewInfo?.id?.let { reviewId ->
-                            onNavigateToReview(reviewId, loggingLectureId)
+                        state.reviewInfo?.courseId?.let { courseId ->
+                            onNavigateToReview(courseId.value.toString(), loggingLectureId)
                         }
                     },
                     onDelete = {},

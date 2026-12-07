@@ -113,12 +113,14 @@ internal fun NavGraphBuilder.buildRootNavGraph(
             onNavigateNetworkLog = { navController.navigate(NavigationDestination.NetworkLog) },
             onNavigateTest = { navController.navigate(NavigationDestination.Test) },
             onNavigateToReview = { lecture ->
-                navController.navigate(
-                    NavigationDestination.Review(
-                        reviewId = lecture.reviewInfo.id,
-                        lectureId = lecture.id,
-                    ),
-                )
+                lecture.reviewInfo.courseId?.let { courseId ->
+                    navController.navigate(
+                        NavigationDestination.Review(
+                            reviewId = courseId.value.toString(),
+                            lectureId = lecture.id,
+                        ),
+                    )
+                }
             },
         )
     }
@@ -191,13 +193,15 @@ internal fun NavGraphBuilder.buildRootNavGraph(
             onNavigateBack = { navController.popBackStack() },
             onNavigateToOnboard = { navController.navigateAsOrigin(NavigationDestination.Onboard) },
             onNavigateToReview = { lecture ->
-                navController.navigate(
-                    NavigationDestination.Review(
-                        reviewId = lecture.reviewInfo.id,
-                        lectureId = lecture.id,
-                        referrer = DetailScreenReferrer.Bookmark.encode(),
-                    ),
-                )
+                lecture.reviewInfo.courseId?.let { courseId ->
+                    navController.navigate(
+                        NavigationDestination.Review(
+                            reviewId = courseId.value.toString(),
+                            lectureId = lecture.id,
+                            referrer = DetailScreenReferrer.Bookmark.encode(),
+                        ),
+                    )
+                }
             },
         )
     }

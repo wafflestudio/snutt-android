@@ -116,7 +116,9 @@ fun DeeplinkBookmarkLectureDetailRoute(
                     onAddSession = {},
                     onSyllabus = vm::openSyllabus,
                     onReview = {
-                        onNavigateToReview(state.lecture.reviewInfo.id, state.lecture.id)
+                        state.lecture.reviewInfo.courseId?.let { courseId ->
+                            onNavigateToReview(courseId.value.toString(), state.lecture.id)
+                        }
                     },
                     onDelete = {},
                     onReset = {},
