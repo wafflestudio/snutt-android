@@ -7,6 +7,7 @@ object ErrorCode {
 
     const val LECTURE_TIME_OVERLAP = 0x300C
     const val INVALID_EMAIL = 0x300F
+    const val EMAIL_NOT_VERIFIED = 0x3011
     const val PAST_SEMESTER = 0x9C58
     const val DISABLED_FEATURE = 0x9C59
     // Client-Side 에러 코드 (추후 추가)
@@ -23,4 +24,8 @@ object ErrorCode {
     const val DUPLICATE_ID = 0x3002
 
     const val USED_EMAIL = 0x9FC5
+
+    // 강의평(ev) API 전용 코드. 서버 V1CompatExceptionHandler.EV_ERROR_CODES 참고
+    const val EVALUATION_NOT_FOUND = 24005
+    const val DUPLICATE_EVALUATION = 29001
 }

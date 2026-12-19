@@ -42,6 +42,9 @@ data class ReviewLike(
     val isLiked: Boolean,
 )
 
+/** [likes] 에 이 강의평의 최신 좋아요 상태가 있으면 덮어쓴다. */
+fun Review.withLike(likes: Map<ReviewId, ReviewLike>): Review = likes[id]?.let { copy(likeCount = it.likeCount, isLiked = it.isLiked) } ?: this
+
 /** 강의평 작성·수정 입력. 다섯 점수는 모두 필수다. */
 data class ReviewInput(
     val semesterLectureId: SemesterLectureId,

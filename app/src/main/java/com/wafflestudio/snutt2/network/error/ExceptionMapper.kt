@@ -4,7 +4,9 @@ import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.wafflestudio.snutt2.domain.DisabledFeature
 import com.wafflestudio.snutt2.domain.DomainError
 import com.wafflestudio.snutt2.domain.DuplicateId
+import com.wafflestudio.snutt2.domain.DuplicateReview
 import com.wafflestudio.snutt2.domain.EOF
+import com.wafflestudio.snutt2.domain.EmailNotVerified
 import com.wafflestudio.snutt2.domain.InvalidId
 import com.wafflestudio.snutt2.domain.InvalidPassword
 import com.wafflestudio.snutt2.domain.LectureOverlap
@@ -13,6 +15,7 @@ import com.wafflestudio.snutt2.domain.NoAdminPrivilege
 import com.wafflestudio.snutt2.domain.NoUserToken
 import com.wafflestudio.snutt2.domain.Nothing
 import com.wafflestudio.snutt2.domain.PastSemester
+import com.wafflestudio.snutt2.domain.ReviewNotFound
 import com.wafflestudio.snutt2.domain.ServerFault
 import com.wafflestudio.snutt2.domain.Unknown
 import com.wafflestudio.snutt2.domain.UsedEmail
@@ -49,6 +52,9 @@ fun Exception.toDomainError(): DomainError {
                 ErrorCode.PAST_SEMESTER -> PastSemester(displayTitle, displayMessage)
                 ErrorCode.DISABLED_FEATURE -> DisabledFeature(displayTitle, displayMessage)
                 ErrorCode.LECTURE_TIME_OVERLAP -> LectureOverlap(displayTitle, displayMessage)
+                ErrorCode.EMAIL_NOT_VERIFIED -> EmailNotVerified(displayTitle, displayMessage)
+                ErrorCode.DUPLICATE_EVALUATION -> DuplicateReview(displayTitle, displayMessage)
+                ErrorCode.EVALUATION_NOT_FOUND -> ReviewNotFound(displayTitle, displayMessage)
                 else -> Unknown(displayTitle, displayMessage)
             }
         }
