@@ -38,6 +38,9 @@ abstract class GenerateOpenApiTask : DefaultTask() {
     abstract val excludedPathPrefixes: ListProperty<String>
 
     @get:Input
+    abstract val includedPathPrefixes: ListProperty<String>
+
+    @get:Input
     abstract val opaqueSchemas: SetProperty<String>
 
 
@@ -51,6 +54,7 @@ abstract class GenerateOpenApiTask : DefaultTask() {
     init {
         // 스펙은 네트워크에서 받으므로 항상 실행한다.
         outputs.upToDateWhen { false }
+        includedPathPrefixes.convention(emptyList())
     }
 
     @TaskAction
@@ -65,6 +69,7 @@ abstract class GenerateOpenApiTask : DefaultTask() {
             apiPackage = apiPackage.get(),
             apiInterfaceName = apiInterfaceName.get(),
             excludedPathPrefixes = excludedPathPrefixes.get(),
+            includedPathPrefixes = includedPathPrefixes.get(),
             opaqueSchemas = opaqueSchemas.get(),
             regenerateCommand = regenerateCommand.get(),
         )

@@ -16,6 +16,8 @@ class OpenApiCodegen(
         val apiInterfaceName: String,
         /** 이 prefix 로 시작하는 path 는 생성하지 않는다. */
         val excludedPathPrefixes: List<String>,
+        /** 비어 있지 않으면 이 prefix 중 하나로 시작하는 path 만 생성한다. [excludedPathPrefixes] 보다 먼저 적용한다. */
+        val includedPathPrefixes: List<String> = emptyList(),
         /** 생성하지 않고 `Any?` 로 다루는 스키마 (서버 내부 타입이 스키마로 노출된 경우). */
         val opaqueSchemas: Set<String>,
         val regenerateCommand: String,
@@ -31,6 +33,7 @@ class OpenApiCodegen(
     private val schemas: Map<String, Any?> = spec.obj("components", "spec").obj("schemas", "components")
 
     private val operations: List<Operation> = paths.keys.sorted()
+        .filter { path -> config.includedPathPrefixes.isEmpty() || config.includedPathPrefixes.any { path.startsWith(it) } }
         .filterNot { path -> config.excludedPathPrefixes.any { path.startsWith(it) } }
         .flatMap { path ->
             val item = paths.obj(path, "paths")
@@ -144,8 +147,8 @@ class OpenApiCodegen(
     }
 
     private fun allowedIntValues(prop: Map<String, Any?>): String? {
-        val target = if (prop["type"] == "array") prop["items"] as? Map<*, *> ?: return null else prop
-        if (target["type"] != "integer") return null
+        val target = if (prop.nonNullType() == "array") prop["items"] as? Map<*, *> ?: return null else prop
+        if (target.nonNullType() != "integer") return null
         val values = target["enum"] as? List<*> ?: return null
         return values.joinToString(", ")
     }
@@ -184,11 +187,12 @@ class OpenApiCodegen(
         val retrofitImports = sortedSetOf<String>()
         val dtoImports = sortedSetOf<String>()
         val names = mutableMapOf<String, String>()
+        val parameterEnums = sortedMapOf<String, List<String>>()
         val functions = operations.map { op ->
             val name = Naming.operationName(op.method, op.path)
             // Naming.operationName 은 단사이므로 겹치지 않아야 한다. 규칙이 깨졌을 때를 대비한 검사다.
             names.put(name, op.key)?.let { fail("'$it' 와 '${op.key}' 가 같은 함수명 '$name' 이 된다") }
-            generateFunction(op, name, retrofitImports, dtoImports)
+            generateFunction(op, name, retrofitImports, dtoImports, parameterEnums)
         }
 
         val body = buildString {
@@ -198,6 +202,16 @@ class OpenApiCodegen(
             appendLine()
             appendLine("interface ${config.apiInterfaceName} {")
             appendLine(functions.joinToString("\n\n"))
+            parameterEnums.forEach { (enumName, values) ->
+                appendLine()
+                appendLine("    enum class $enumName(private val value: String) {")
+                values.forEach { appendLine("        ${Naming.parameterEnumConstant(it)}(\"$it\"),") }
+                appendLine("        ;")
+                appendLine()
+                appendLine("        /** Retrofit 은 parameter 값을 toString() 으로 보낸다. */")
+                appendLine("        override fun toString(): String = value")
+                appendLine("    }")
+            }
             appendLine("}")
         }
         return GeneratedFile(config.apiPackage, "${config.apiInterfaceName}.kt", body)
@@ -208,6 +222,7 @@ class OpenApiCodegen(
         name: String,
         retrofitImports: MutableSet<String>,
         dtoImports: MutableSet<String>,
+        parameterEnums: MutableMap<String, List<String>>,
     ): String {
         val where = op.key
         fun use(type: String) = SCHEMA_NAME.findAll(type).map { it.value }.filter { it in schemas && it !in config.opaqueSchemas }.forEach { dtoImports += it }
@@ -225,12 +240,19 @@ class OpenApiCodegen(
             }
             val schema = param["schema"].asObj("$where parameter $paramName")
             if (schema.containsKey("\$ref")) fail("$where: 객체 타입 parameter('$paramName') 는 지원하지 않는다")
-            val type = typeOf(schema, "$where parameter $paramName", scope = null, propName = null)
+            val enumValues = (schema["enum"] as? List<*>)?.takeIf { schema.nonNullType() == "string" }
+            val type = if (enumValues != null) {
+                registerParameterEnum(paramName, enumValues, "$where parameter $paramName", parameterEnums) +
+                    if ("null" in (schema["type"] as? List<*>).orEmpty()) "?" else ""
+            } else {
+                typeOf(schema, "$where parameter $paramName", scope = null, propName = null)
+            }
             val required = param["required"] == true || location == "path"
             val kotlinName = Naming.propertyName(paramName)
             if (!paramNames.add(kotlinName) || kotlinName == "body") fail("$where: parameter 이름 '$kotlinName' 이 겹친다")
             retrofitImports += annotation
-            params += "        @$annotation(\"$paramName\") ${Naming.escape(kotlinName)}: $type${if (required) "" else "? = null"},"
+            val rendered = if (required) type else "${type.removeSuffix("?")}? = null"
+            params += "        @$annotation(\"$paramName\") ${Naming.escape(kotlinName)}: $rendered,"
         }
 
         val requestBody = op.node["requestBody"]?.asObj("$where requestBody")
@@ -273,6 +295,29 @@ class OpenApiCodegen(
         }
     }
 
+    /**
+     * parameter 의 string enum 을 인터페이스의 nested enum 으로 등록한다. 이름은 parameter 이름의 PascalCase 다.
+     * 같은 이름이 같은 값이면 하나를 함께 쓰고, 다른 값이면 생성을 실패시킨다.
+     * 요청 방향이라 서버에서 모르는 값을 받을 일이 없으므로 `UNKNOWN` 은 두지 않는다.
+     */
+    private fun registerParameterEnum(
+        paramName: String,
+        values: List<*>,
+        where: String,
+        parameterEnums: MutableMap<String, List<String>>,
+    ): String {
+        val constants = values.map { it as? String ?: fail("$where: 문자열이 아닌 enum 값 '$it'") }
+        val constantNames = constants.map { runCatching { Naming.parameterEnumConstant(it) }.getOrElse { e -> fail("$where: ${e.message}") } }
+        if (constantNames.toSet().size != constantNames.size) fail("$where: enum 값 $constants 이 같은 상수명이 된다")
+        val enumName = Naming.enumTypeName(paramName)
+        if (enumName == config.apiInterfaceName || enumName in schemas) fail("$where: parameter enum 이름 '$enumName' 이 다른 타입과 겹친다")
+        val previous = parameterEnums.putIfAbsent(enumName, constants)
+        if (previous != null && previous != constants) {
+            fail("$where: parameter enum '$enumName' 의 값 $constants 이 다른 parameter 의 값 $previous 과 다르다")
+        }
+        return enumName
+    }
+
     private fun jsonContentSchema(node: Map<String, Any?>, where: String): Map<String, Any?> {
         val content = node.obj("content", where)
         val mediaType = JSON_MEDIA_TYPES.firstOrNull { it in content }
@@ -295,6 +340,13 @@ class OpenApiCodegen(
             return if (name in config.opaqueSchemas) "Any?" else name
         }
         COMPOSITION_KEYWORDS.firstOrNull { it in schema }?.let { fail("$where: '$it' 는 지원하지 않는다") }
+        // OpenAPI 3.1 은 nullable 을 `type: ["string", "null"]` 로 표기한다. null 이 아닌 타입이 하나일 때만 지원한다.
+        (schema["type"] as? List<*>)?.let { types ->
+            val nonNull = types.filter { it != "null" }
+            if (nonNull.size != 1) fail("$where: type '$types' 는 지원하지 않는다")
+            val inner = typeOf(schema + ("type" to nonNull.single()), where, scope, propName)
+            return if ("null" in types && !inner.endsWith("?")) "$inner?" else inner
+        }
         val enumValues = schema["enum"] as? List<*>
         return when (val type = schema["type"]) {
             "string" -> if (enumValues != null) {
@@ -390,3 +442,9 @@ private fun fail(message: String): Nothing = throw OpenApiCodegenException(messa
 private fun Any?.asObj(where: String): Map<String, Any?> = this as? Map<String, Any?> ?: fail("$where: 객체가 아니다 ($this)")
 
 private fun Map<String, Any?>.obj(key: String, where: String): Map<String, Any?> = this[key].asObj("$where.$key")
+
+/** `type` 이 3.1 의 배열 표기(`["integer", "null"]`)여도 null 이 아닌 타입을 돌려준다. */
+private fun Map<*, *>.nonNullType(): Any? = when (val type = this["type"]) {
+    is List<*> -> type.singleOrNull { it != "null" }
+    else -> type
+}

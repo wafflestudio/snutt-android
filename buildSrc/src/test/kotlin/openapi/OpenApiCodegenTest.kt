@@ -112,4 +112,119 @@ class OpenApiCodegenTest {
             generate(mapOf("GeneratedEnumAdapters" to objectSchema("name" to mapOf("type" to "string"))))
         }
     }
+
+    @Test
+    fun `3_1 의 nullable 타입 배열은 nullable 타입이 된다`() {
+        val dto = generate(
+            mapOf(
+                "ItemDto" to objectSchema(
+                    "name" to mapOf("type" to listOf("string", "null")),
+                    "count" to mapOf("type" to listOf("integer", "null"), "format" to "int64"),
+                    "ids" to mapOf("type" to listOf("array", "null"), "items" to mapOf("type" to "integer")),
+                    "title" to mapOf("type" to "string"),
+                ),
+            ),
+        ).getValue("ItemDto.kt")
+
+        assertTrue("val name: String?," in dto, dto)
+        assertTrue("val count: Long?," in dto, dto)
+        assertTrue("val ids: List<Int>?," in dto, dto)
+        assertTrue("val title: String," in dto, dto)
+    }
+
+    @Test
+    fun `null 이 아닌 타입이 여러 개인 타입 배열은 생성을 실패시킨다`() {
+        assertThrows<OpenApiCodegenException> {
+            generate(mapOf("ItemDto" to objectSchema("value" to mapOf("type" to listOf("string", "integer")))))
+        }
+    }
+
+    @Test
+    fun `nullable 타입 배열의 optional query parameter 는 물음표를 한 번만 붙인다`() {
+        val spec = mapOf(
+            "paths" to mapOf(
+                "/v1/items" to mapOf(
+                    "get" to mapOf(
+                        "parameters" to listOf(
+                            mapOf("name" to "cursor", "in" to "query", "schema" to mapOf("type" to listOf("string", "null"))),
+                            mapOf("name" to "page", "in" to "query", "required" to true, "schema" to mapOf("type" to listOf("integer", "null"))),
+                        ),
+                        "responses" to mapOf("200" to mapOf("description" to "ok")),
+                    ),
+                ),
+            ),
+            "components" to mapOf("schemas" to emptyMap<String, Any?>()),
+        )
+        val api = OpenApiCodegen(spec, config).generate().single { it.fileName == "TestApi.kt" }.content
+
+        assertTrue("@Query(\"cursor\") cursor: String? = null," in api, api)
+        assertTrue("@Query(\"page\") page: Int?," in api, api)
+    }
+
+    /** [parameters] 를 받는 `GET /v1/items`, `GET /v1/others` 가 있는 스펙의 생성 인터페이스. */
+    private fun generateApi(vararg parameters: Pair<String, List<Map<String, Any?>>>): String {
+        val spec = mapOf(
+            "paths" to parameters.associate { (path, params) ->
+                path to mapOf("get" to mapOf("parameters" to params, "responses" to mapOf("200" to mapOf("description" to "ok"))))
+            },
+            "components" to mapOf("schemas" to emptyMap<String, Any?>()),
+        )
+        return OpenApiCodegen(spec, config).generate().single { it.fileName == "TestApi.kt" }.content
+    }
+
+    private fun sortParam(vararg values: String) =
+        mapOf("name" to "sort", "in" to "query", "schema" to mapOf("type" to "string", "enum" to values.toList()))
+
+    @Test
+    fun `string enum parameter 는 값을 toString 으로 보내는 nested enum 이 된다`() {
+        val api = generateApi("/v1/items" to listOf(sortParam("latest", "recommended")))
+
+        assertTrue("@Query(\"sort\") sort: Sort? = null," in api, api)
+        assertTrue("enum class Sort(private val value: String) {" in api, api)
+        assertTrue("LATEST(\"latest\")," in api, api)
+        assertTrue("RECOMMENDED(\"recommended\")," in api, api)
+        assertTrue("override fun toString(): String = value" in api, api)
+        assertFalse("UNKNOWN" in api, api)
+    }
+
+    @Test
+    fun `같은 이름 같은 값의 parameter enum 은 하나를 함께 쓴다`() {
+        val api = generateApi("/v1/items" to listOf(sortParam("latest")), "/v1/others" to listOf(sortParam("latest")))
+
+        assertEquals(1, Regex("enum class Sort").findAll(api).count(), api)
+    }
+
+    @Test
+    fun `같은 이름 다른 값의 parameter enum 은 생성을 실패시킨다`() {
+        assertThrows<OpenApiCodegenException> {
+            generateApi("/v1/items" to listOf(sortParam("latest")), "/v1/others" to listOf(sortParam("LATEST", "RECOMMENDED")))
+        }
+    }
+
+    @Test
+    fun `includedPathPrefixes 가 있으면 그 prefix 의 path 만 생성한다`() {
+        fun op(schema: String) = mapOf(
+            "get" to mapOf(
+                "responses" to mapOf(
+                    "200" to mapOf("content" to mapOf("application/json" to mapOf("schema" to ref(schema)))),
+                ),
+            ),
+        )
+        val spec = mapOf(
+            "paths" to mapOf("/v1/ev/items" to op("EvItemDto"), "/v1/tables" to op("TableDto")),
+            "components" to mapOf(
+                "schemas" to mapOf(
+                    "EvItemDto" to objectSchema("id" to mapOf("type" to "integer")),
+                    "TableDto" to objectSchema("id" to mapOf("type" to "integer")),
+                ),
+            ),
+        )
+        val files = OpenApiCodegen(spec, config.copy(includedPathPrefixes = listOf("/v1/ev/"))).generate().associate { it.fileName to it.content }
+
+        assertTrue("EvItemDto.kt" in files)
+        assertFalse("TableDto.kt" in files)
+        val api = files.getValue("TestApi.kt")
+        assertTrue("get_v1_ev_items" in api, api)
+        assertFalse("get_v1_tables" in api, api)
+    }
 }
