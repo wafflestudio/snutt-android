@@ -61,7 +61,6 @@ class UserRepositoryImpl @Inject constructor(
 
     override suspend fun postSignIn(id: String, password: String): Result<Unit> = try {
         val response = api.post_v1_auth_login____local(LocalLoginRequest(id = id, password = password))
-        storage.prefKeyUserId.update(response.user_id.toOptional())
         storage.accessToken.update(response.token)
         Result.Success(Unit)
     } catch (e: Exception) {
@@ -70,7 +69,6 @@ class UserRepositoryImpl @Inject constructor(
 
     override suspend fun postSignUp(id: String, password: String, email: String): Result<Unit> = try {
         val response = api.post_v1_auth_register____local(LocalRegisterRequest(id = id, password = password, email = email))
-        storage.prefKeyUserId.update(response.user_id.toOptional())
         storage.accessToken.update(response.token)
         Result.Success(Unit)
     } catch (e: Exception) {
@@ -147,9 +145,8 @@ class UserRepositoryImpl @Inject constructor(
 
     override suspend fun postForceLogout(): Result<Unit> {
         return try {
+            if (storage.accessToken.get().isEmpty()) return Result.Success(Unit)
             val firebaseToken = getFirebaseToken()
-            storage.prefKeyUserId.get().value
-                ?: return Result.Success(Unit)
             api.post_v1_auth_logout(
                 LogoutRequest(
                     registration_id = firebaseToken,
@@ -294,7 +291,6 @@ class UserRepositoryImpl @Inject constructor(
 
     override suspend fun postLoginFacebook(facebookToken: String): Result<Unit> = try {
         val response = api.post_v1_auth_login_facebook(SocialLoginRequest(facebookToken))
-        storage.prefKeyUserId.update(response.user_id.toOptional())
         storage.accessToken.update(response.token)
         Result.Success(Unit)
     } catch (e: Exception) {
@@ -303,7 +299,6 @@ class UserRepositoryImpl @Inject constructor(
 
     override suspend fun postLoginGoogle(googleAccessToken: String): Result<Unit> = try {
         val response = api.post_v1_auth_login_google(SocialLoginRequest(googleAccessToken))
-        storage.prefKeyUserId.update(response.user_id.toOptional())
         storage.accessToken.update(response.token)
         Result.Success(Unit)
     } catch (e: Exception) {
@@ -312,7 +307,6 @@ class UserRepositoryImpl @Inject constructor(
 
     override suspend fun postLoginKakao(kakaoAccessToken: String): Result<Unit> = try {
         val response = api.post_v1_auth_login_kakao(SocialLoginRequest(kakaoAccessToken))
-        storage.prefKeyUserId.update(response.user_id.toOptional())
         storage.accessToken.update(response.token)
         Result.Success(Unit)
     } catch (e: Exception) {
