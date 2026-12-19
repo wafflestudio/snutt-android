@@ -5,14 +5,13 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.map
 import com.wafflestudio.snutt2.data.applanguage.AppLanguageDataSource
-import com.wafflestudio.snutt2.data.mapper.toSearchedLecture
 import com.wafflestudio.snutt2.domain.model.CourseBook
 import com.wafflestudio.snutt2.domain.model.SearchTag
 import com.wafflestudio.snutt2.domain.model.SearchTime
 import com.wafflestudio.snutt2.domain.model.SearchedLecture
 import com.wafflestudio.snutt2.domain.model.TagType
-import com.wafflestudio.snutt2.network.api.SNUTTRestApi
-import com.wafflestudio.snutt2.network.dto.GetTagListResults
+import com.wafflestudio.snutt2.network.api.openapi.SNUTTRestApi
+import com.wafflestudio.snutt2.network.dto.openapi.TagListResponse
 import com.wafflestudio.snutt2.storage.SNUTTStorage
 import com.wafflestudio.snutt2.storage.model.toDomainModel
 import com.wafflestudio.snutt2.storage.model.toLocalEntity
@@ -59,13 +58,13 @@ class LectureSearchRepositoryImpl @Inject constructor(
                 timesToExclude = timesToExclude,
             )
         },
-    ).flow.map { pagingData -> pagingData.map { it.toSearchedLecture() } }
+    ).flow
 
     @OptIn(ExperimentalCoroutinesApi::class)
     override fun getSearchTags(courseBook: CourseBook): Flow<List<SearchTag>> = appLanguageDataSource.appLanguage.flatMapLatest {
         flow {
             emit(
-                api._getTagList(courseBook.year.toInt(), courseBook.semester.toInt())
+                api.get_v1_tags__year__semester(courseBook.year.toInt(), courseBook.semester.toInt())
                     .toSearchTags(),
             )
         }.catch {
@@ -92,10 +91,10 @@ class LectureSearchRepositoryImpl @Inject constructor(
     }
 }
 
-private fun GetTagListResults.toSearchTags(): List<SearchTag> = buildList {
+private fun TagListResponse.toSearchTags(): List<SearchTag> = buildList {
     addAll(department.map { SearchTag.Regular(TagType.DEPARTMENT, it) })
     addAll(classification.map { SearchTag.Regular(TagType.CLASSIFICATION, it) })
-    addAll(academicYear.map { SearchTag.Regular(TagType.ACADEMIC_YEAR, it) })
+    addAll(academic_year.map { SearchTag.Regular(TagType.ACADEMIC_YEAR, it) })
     addAll(credit.map { SearchTag.Regular(TagType.CREDIT, it) })
     addAll(category.map { SearchTag.Regular(TagType.CATEGORY, it) })
     addAll(categoryPre2025.map { SearchTag.Regular(TagType.CATEGORY_PRE2025, it) })

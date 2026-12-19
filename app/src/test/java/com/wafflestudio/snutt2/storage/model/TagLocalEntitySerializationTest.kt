@@ -1,6 +1,6 @@
 package com.wafflestudio.snutt2.storage.model
 
-import com.squareup.moshi.Moshi
+import com.wafflestudio.snutt2.di.ApplicationModule
 import org.junit.Test
 import kotlin.test.assertEquals
 
@@ -15,7 +15,7 @@ import kotlin.test.assertEquals
  */
 class TagLocalEntitySerializationTest {
 
-    private val moshi = Moshi.Builder().build()
+    private val moshi = ApplicationModule.provideMoshi()
     private val entityAdapter = moshi.adapter(TagLocalEntity::class.java)
 
     @Test

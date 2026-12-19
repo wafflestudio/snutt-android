@@ -3,12 +3,13 @@ package com.wafflestudio.snutt2.data.lecturesearch
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import com.wafflestudio.snutt2.data.mapper.toDto
+import com.wafflestudio.snutt2.data.mapper.toSearchedLecture
 import com.wafflestudio.snutt2.domain.model.SearchTag
 import com.wafflestudio.snutt2.domain.model.SearchTime
+import com.wafflestudio.snutt2.domain.model.SearchedLecture
 import com.wafflestudio.snutt2.domain.model.TagType
-import com.wafflestudio.snutt2.network.api.SNUTTRestApi
-import com.wafflestudio.snutt2.network.dto.LectureDto
-import com.wafflestudio.snutt2.network.dto.PostSearchQueryParams
+import com.wafflestudio.snutt2.network.api.openapi.SNUTTRestApi
+import com.wafflestudio.snutt2.network.dto.openapi.SearchQueryLegacy
 import kotlinx.coroutines.CancellationException
 
 class LectureSearchPagingSource(
@@ -19,14 +20,16 @@ class LectureSearchPagingSource(
     tags: List<SearchTag>,
     times: List<SearchTime>?,
     timesToExclude: List<SearchTime>?,
-) : PagingSource<Long, LectureDto>() {
+) : PagingSource<Long, SearchedLecture>() {
 
-    private val queryParam: PostSearchQueryParams = PostSearchQueryParams(
-        year = year,
-        semester = semester,
+    // NOTE: offset, limit 은 load 에서 채운다.
+    // page 는 서버가 offset 기본값 계산에만 쓰고 offset, limit 을 항상 보내므로 0 을 넣는다.
+    private val queryParam: SearchQueryLegacy = SearchQueryLegacy(
+        year = year.toInt(),
+        semester = semester.toInt(),
         title = title,
         classification = tags.extractTagString(TagType.CLASSIFICATION),
-        credit = tags.extractTagString(TagType.CREDIT).map { it.toCreditNumber() },
+        credit = tags.extractTagString(TagType.CREDIT).map { it.toCreditNumber().toInt() },
         academic_year = tags.extractTagString(TagType.ACADEMIC_YEAR),
         department = tags.extractTagString(TagType.DEPARTMENT),
         category = tags.extractTagString(TagType.CATEGORY),
@@ -41,22 +44,23 @@ class LectureSearchPagingSource(
                 else -> null
             }
         }.ifEmpty { null },
-        offset = null,
-        limit = null,
+        page = 0,
+        offset = LECTURE_SEARCH_STARTING_PAGE_INDEX,
+        limit = 0,
         sortCriteria = tags.extractTagString(TagType.SORT_CRITERIA).lastOrNull(), // 중복 선택 불가능
     )
 
-    override suspend fun load(params: LoadParams<Long>): LoadResult<Long, LectureDto> {
+    override suspend fun load(params: LoadParams<Long>): LoadResult<Long, SearchedLecture> {
         val offset = params.key ?: LECTURE_SEARCH_STARTING_PAGE_INDEX
         return try {
-            val response = api._postSearchQuery(
+            val response = api.post_v1_search____query(
                 queryParam.copy(
                     offset = offset,
-                    limit = params.loadSize.toLong(),
+                    limit = params.loadSize,
                 ),
             )
             LoadResult.Page(
-                data = response,
+                data = response.map { it.toSearchedLecture() },
                 prevKey = null,
                 nextKey = if (response.size < params.loadSize) null else offset + response.size,
             )
@@ -67,7 +71,7 @@ class LectureSearchPagingSource(
         }
     }
 
-    override fun getRefreshKey(state: PagingState<Long, LectureDto>): Long? = null
+    override fun getRefreshKey(state: PagingState<Long, SearchedLecture>): Long? = null
 
     private fun List<SearchTag>.extractTagString(type: TagType): List<String> = filterIsInstance<SearchTag.Regular>().filter { it.type == type }.map { it.name }
 
