@@ -14,7 +14,7 @@ import com.wafflestudio.snutt2.lib.android.createNewNetworkLog
 import com.wafflestudio.snutt2.lib.serializer.Serializer
 import com.wafflestudio.snutt2.network.AuthInterceptor
 import com.wafflestudio.snutt2.network.LanguageInterceptor
-import com.wafflestudio.snutt2.network.api.SNUTTRestApi
+import com.wafflestudio.snutt2.network.api.openapi.SNUTTRestApi
 import com.wafflestudio.snutt2.network.error.ErrorParsingCallAdapterFactory
 import com.wafflestudio.snutt2.storage.SNUTTStorage
 import com.wafflestudio.snutt2.storage.addNetworkLog

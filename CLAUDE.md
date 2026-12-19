@@ -279,7 +279,6 @@ fun onSheetDismissed() {
   알아서는 안 된다.
 - 캐시 무효화·재조회 등 데이터 갱신 시점 판단은 Repository가 투명하게 처리한다. ViewModel은 mutate 후 "refetch해야겠다"는 것을 신경 쓰지 않는다.
 - 도메인 모델을 반환한다. DTO를 상위 레이어에 노출하지 않는다.
-    - 단, 구 Repository 코드 중 일부는 아직 DTO를 반환하며, 추후 리팩토링 대상이다.
 - 성공/실패는 예외를 throw하지 않고 `Result.Success` / `Result.Fail` 타입으로 반환한다.
 
 ---
@@ -302,7 +301,8 @@ fun onSheetDismissed() {
 
 의미
 
-- Retrofit 용으로 작성된 서버 API 명세 (혹은 그 구현체)
+- 서버 OpenAPI 스펙에서 생성된 Retrofit 인터페이스 (`network.api.openapi.SNUTTRestApi`). 요청/응답 DTO 는 `network.dto.openapi` 에 함께 생성된다.
+- 생성 파일은 손으로 고치지 않고 `./gradlew :app:generateOpenApi` 로 재생성한다. 규칙은 `docs/dto-codegen-plan.md` 참조.
 
 역할
 

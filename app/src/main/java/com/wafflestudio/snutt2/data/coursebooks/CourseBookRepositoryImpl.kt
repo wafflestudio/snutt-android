@@ -3,7 +3,7 @@ package com.wafflestudio.snutt2.data.coursebooks
 import com.wafflestudio.snutt2.data.Result
 import com.wafflestudio.snutt2.data.mapper.toDomain
 import com.wafflestudio.snutt2.domain.model.CourseBook
-import com.wafflestudio.snutt2.network.api.SNUTTRestApi
+import com.wafflestudio.snutt2.network.api.openapi.SNUTTRestApi
 import com.wafflestudio.snutt2.network.error.toDomainError
 import kotlinx.coroutines.flow.MutableStateFlow
 import javax.inject.Inject
@@ -18,7 +18,7 @@ class CourseBookRepositoryImpl @Inject constructor(
 
     override suspend fun fetchCourseBooks(): Result<Unit> {
         try {
-            courseBooks.value = api._getCoursebook().map { it.toDomain() }
+            courseBooks.value = api.get_v1_course____books().map { it.toDomain() }
             return Result.Success(Unit)
         } catch (e: Exception) {
             return Result.Fail(e.toDomainError())
