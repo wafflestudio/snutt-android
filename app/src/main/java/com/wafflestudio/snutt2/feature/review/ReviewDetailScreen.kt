@@ -34,6 +34,9 @@ import com.wafflestudio.snutt2.feature.review.components.ReviewEmptyReviewPrompt
 import com.wafflestudio.snutt2.feature.review.components.ReviewSortSelector
 import com.wafflestudio.snutt2.feature.review.components.ReviewStarRating
 import com.wafflestudio.snutt2.feature.review.components.ReviewWriteButton
+import com.wafflestudio.snutt2.logging.AnalyticsScreen
+import com.wafflestudio.snutt2.logging.ReviewDetailParameter
+import com.wafflestudio.snutt2.logging.compose.logImpression
 import com.wafflestudio.snutt2.ui.components.compose.CenteredTopBar
 import com.wafflestudio.snutt2.ui.components.compose.SnuttIcon
 import com.wafflestudio.snutt2.ui.components.compose.clicks
@@ -47,7 +50,10 @@ import com.wafflestudio.snutt2.ui.theme.SNUTTTypography
 fun ReviewDetailRoute(
     onNavigateBack: () -> Unit,
     onNavigateWrite: () -> Unit,
+    onNavigateEdit: (ReviewId) -> Unit,
     modifier: Modifier = Modifier.fillMaxHeight(0.95f),
+    /** 강의평 기능 밖에서 바텀시트로 열었을 때의 review_detail 노출 로그. */
+    impressionParameter: ReviewDetailParameter? = null,
 ) {
     ReviewDetailScreen(
         summary = null,
@@ -60,7 +66,9 @@ fun ReviewDetailRoute(
         onLikeClick = {},
         onMoreClick = {},
         highlightedReviewId = null,
-        modifier = modifier,
+        modifier = impressionParameter
+            ?.let { modifier.logImpression(AnalyticsScreen.ReviewDetail(it)) }
+            ?: modifier,
     )
 }
 

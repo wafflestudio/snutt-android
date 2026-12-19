@@ -73,6 +73,7 @@ import com.wafflestudio.snutt2.feature.thememarket.ThemeMarketRoute
 import com.wafflestudio.snutt2.feature.vacancynoti.VacancyRoute
 import com.wafflestudio.snutt2.logging.DetailScreenReferrer
 import com.wafflestudio.snutt2.logging.DiaryWriteReferrer
+import com.wafflestudio.snutt2.logging.ReviewDetailParameter
 import kotlin.reflect.typeOf
 
 internal fun NavGraphBuilder.buildRootNavGraph(
@@ -124,7 +125,7 @@ internal fun NavGraphBuilder.buildRootNavGraph(
                 lecture.reviewInfo.courseId?.let { courseId ->
                     navController.navigate(
                         NavigationDestination.Review(
-                            reviewId = courseId.value.toString(),
+                            courseId = courseId.value,
                             lectureId = lecture.id,
                         ),
                     )
@@ -133,8 +134,12 @@ internal fun NavGraphBuilder.buildRootNavGraph(
             onNavigateReviewSearch = { navController.navigate(NavigationDestination.ReviewSearch) },
             onNavigateReviewAll = { navController.navigate(NavigationDestination.ReviewAll) },
             onNavigateReviewMy = { navController.navigate(NavigationDestination.ReviewMy) },
-            onNavigateReviewDetail = { reviewId -> navController.navigate(NavigationDestination.ReviewPage(reviewId)) },
-            onNavigateReviewWrite = { reviewId -> navController.navigate(NavigationDestination.ReviewWrite(reviewId = reviewId)) },
+            onNavigateReviewDetail = { courseId -> navController.navigate(NavigationDestination.ReviewPage(courseId.value)) },
+            onNavigateReviewWrite = { courseId, semester ->
+                navController.navigate(
+                    NavigationDestination.ReviewWrite(courseId = courseId.value, year = semester.year, semester = semester.semester),
+                )
+            },
         )
     }
 
@@ -189,10 +194,10 @@ internal fun NavGraphBuilder.buildRootNavGraph(
             },
             onNavigateLectureReminder = { navController.navigate(NavigationDestination.LectureReminder) },
             onNavigateOnboard = { navController.navigateAsOrigin(NavigationDestination.Onboard) },
-            onNavigateToReview = { reviewId, lectureId ->
+            onNavigateToReview = { courseId, lectureId ->
                 navController.navigate(
                     NavigationDestination.Review(
-                        reviewId = reviewId,
+                        courseId = courseId.value,
                         lectureId = lectureId,
                         referrer = (referrer ?: DetailScreenReferrer.LectureDetail).encode(),
                     ),
@@ -209,7 +214,7 @@ internal fun NavGraphBuilder.buildRootNavGraph(
                 lecture.reviewInfo.courseId?.let { courseId ->
                     navController.navigate(
                         NavigationDestination.Review(
-                            reviewId = courseId.value.toString(),
+                            courseId = courseId.value,
                             lectureId = lecture.id,
                             referrer = DetailScreenReferrer.Bookmark.encode(),
                         ),
@@ -251,11 +256,18 @@ internal fun NavGraphBuilder.buildRootNavGraph(
 
     bottomSheet<NavigationDestination.Review> { backStackEntry ->
         val review = backStackEntry.toRoute<NavigationDestination.Review>()
+        val referrer = DetailScreenReferrer.decode(review.referrer)
         ReviewDetailRoute(
             onNavigateBack = { navController.popBackStack() },
             onNavigateWrite = {
-                navController.navigate(NavigationDestination.ReviewWrite(review.reviewId, review.lectureId))
+                navController.navigate(NavigationDestination.ReviewWrite(courseId = review.courseId))
             },
+            onNavigateEdit = { reviewId ->
+                navController.navigate(NavigationDestination.ReviewWrite(courseId = review.courseId, reviewId = reviewId.value))
+            },
+            impressionParameter = referrer
+                ?.takeIf { review.lectureId.isNotEmpty() }
+                ?.let { ReviewDetailParameter(lectureId = review.lectureId, referrer = it) },
         )
     }
 
@@ -264,7 +276,10 @@ internal fun NavGraphBuilder.buildRootNavGraph(
         ReviewDetailRoute(
             onNavigateBack = { navController.popBackStack() },
             onNavigateWrite = {
-                navController.navigate(NavigationDestination.ReviewWrite(reviewId = review.reviewId))
+                navController.navigate(NavigationDestination.ReviewWrite(courseId = review.courseId))
+            },
+            onNavigateEdit = { reviewId ->
+                navController.navigate(NavigationDestination.ReviewWrite(courseId = review.courseId, reviewId = reviewId.value))
             },
             modifier = Modifier.fillMaxSize(),
         )
@@ -273,7 +288,7 @@ internal fun NavGraphBuilder.buildRootNavGraph(
     composableAnimated<NavigationDestination.ReviewSearch>(scheme) {
         ReviewSearchRoute(
             onNavigateBack = { navController.popBackStack() },
-            onNavigateDetail = { reviewId -> navController.navigate(NavigationDestination.ReviewPage(reviewId)) },
+            onNavigateDetail = { courseId -> navController.navigate(NavigationDestination.ReviewPage(courseId.value)) },
             bottomBar = { ReviewTabBottomBar(navController) },
         )
     }
@@ -281,13 +296,16 @@ internal fun NavGraphBuilder.buildRootNavGraph(
     composableAnimated<NavigationDestination.ReviewAll>(scheme) {
         ReviewAllRoute(
             onNavigateSearch = { navController.navigate(NavigationDestination.ReviewSearch) },
-            onNavigateDetail = { reviewId -> navController.navigate(NavigationDestination.ReviewPage(reviewId)) },
+            onNavigateDetail = { courseId -> navController.navigate(NavigationDestination.ReviewPage(courseId.value)) },
         )
     }
 
     composableAnimated<NavigationDestination.ReviewMy>(scheme) {
         ReviewMyRoute(
             onNavigateBack = { navController.popBackStack() },
+            onNavigateEdit = { courseId, reviewId ->
+                navController.navigate(NavigationDestination.ReviewWrite(courseId = courseId.value, reviewId = reviewId.value))
+            },
             bottomBar = { ReviewTabBottomBar(navController) },
         )
     }
@@ -300,10 +318,10 @@ internal fun NavGraphBuilder.buildRootNavGraph(
         DeeplinkTimetableLectureDetailRoute(
             onNavigateBack = { navController.popBackStack() },
             onNavigateHome = { navController.navigateAsOrigin(NavigationDestination.Home()) },
-            onNavigateToReview = { reviewId, lectureId ->
+            onNavigateToReview = { courseId, lectureId ->
                 navController.navigate(
                     NavigationDestination.Review(
-                        reviewId = reviewId,
+                        courseId = courseId.value,
                         lectureId = lectureId,
                         referrer = DetailScreenReferrer.Notification.encode(),
                     ),
@@ -315,10 +333,10 @@ internal fun NavGraphBuilder.buildRootNavGraph(
     composableAnimated<NavigationDestination.DeeplinkBookmarkLectureDetail>(scheme) {
         DeeplinkBookmarkLectureDetailRoute(
             onNavigateBack = { navController.popBackStack() },
-            onNavigateToReview = { reviewId, lectureId ->
+            onNavigateToReview = { courseId, lectureId ->
                 navController.navigate(
                     NavigationDestination.Review(
-                        reviewId = reviewId,
+                        courseId = courseId.value,
                         lectureId = lectureId,
                         referrer = DetailScreenReferrer.Bookmark.encode(),
                     ),

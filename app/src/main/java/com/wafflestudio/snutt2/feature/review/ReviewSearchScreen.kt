@@ -40,7 +40,7 @@ import com.wafflestudio.snutt2.ui.theme.SNUTTTypography
 @Composable
 fun ReviewSearchRoute(
     onNavigateBack: () -> Unit,
-    onNavigateDetail: (String) -> Unit,
+    onNavigateDetail: (CourseId) -> Unit,
     bottomBar: @Composable () -> Unit,
 ) {
     ReviewSearchScreen(
@@ -52,7 +52,7 @@ fun ReviewSearchRoute(
         onFilterClick = {},
         onClearClick = {},
         onSearchSubmit = {},
-        onResultClick = { courseId -> onNavigateDetail(courseId.value.toString()) },
+        onResultClick = onNavigateDetail,
         onRemoveFilter = {},
         bottomBar = bottomBar,
     )

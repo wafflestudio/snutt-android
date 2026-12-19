@@ -14,9 +14,9 @@
 
 | 대상 | 앱의 필드 | 의미와 용도 |
 | --- | --- | --- |
-| 강좌 ID | `ReviewedCourse.courseId: Long`, `LectureReviewInfo.courseId: String` | **같은 v2 `Course.id`**를 나타낸다. 강좌 상세와 강의평 목록 조회에 사용한다. `LectureReviewInfo`는 기존 응답의 `evLectureId`를 문자열로 보관하며, 빈 문자열은 ID가 없는 상태다. |
-| 학기별 강의 ID | v2 `Lecture.id: Long` | 해당 학기에 개설된 강의의 ID. 강의평 작성 API의 `lectureId`에 사용한다. 강좌 상세 응답의 `lectures`에서 선택한 학기에 맞는 강의를 정해야 한다. |
-| 개별 강의평 ID | `LectureReview.id: Long` | v2 `Evaluation.id`. 좋아요·신고·수정·삭제 등 개별 강의평 대상 작업에 사용한다. 강좌 상세의 ID와 다르다. |
+| 강좌 ID | `CourseId` (`ReviewCourse.id`, `LectureReviewInfo.courseId: CourseId?`) | v2 `Course.id`. 강좌 요약·강의평 목록 조회와 강의평 상세·작성 화면 진입에 쓴다. `LectureReviewInfo`는 기존 응답의 `evLectureId`를 변환해 보관하며, null이면 강의평 강좌가 없는 상태다. |
+| 학기별 강의 ID | `SemesterLectureId` (`SemesterLecture.id`) | v2 `Lecture.id`. 해당 학기에 개설된 강의의 ID로, 강의평 작성·수정 시 학기를 지정하는 데 쓴다. 강좌의 학기 목록에서 선택한 학기에 맞는 값을 고른다. |
+| 개별 강의평 ID | `ReviewId` (`Review.id`) | v2 `Evaluation.id`. 좋아요·신고·수정·삭제 등 개별 강의평 대상 작업에 쓴다. 강좌 ID와 다르다. |
 
 `evLectureId`와 v2 `courseId`의 대응은 [기존 검색 응답의 서버 매핑](https://github.com/wafflestudio/snutt-v2/blob/develop/v1compat/src/main/kotlin/com/wafflestudio/snutt/v1compat/snutt/V1CompatLectureSearchController.kt#L84-L90) 및 [강좌의 호환 응답 매핑](https://github.com/wafflestudio/snutt-v2/blob/develop/v1compat/src/main/kotlin/com/wafflestudio/snutt/v1compat/snutt/dto/LegacyLectureDtos.kt#L96)에서 확인했다. 이 계약은 **현재 서버에서 받은 값**에 대한 것이며, `evLectureId`를 개별 강의평 ID로 해석해서는 안 된다.
 
@@ -110,11 +110,11 @@
    - 강의평 홈으로 직접 연결되는 DeepLink는 현재 없음
 
 2. **강의평 기능 밖(강의 검색 결과·강의 상세·북마크·딥링크 등) > 강의평 상세 (바텀시트)**
-   - `NavigationDestination.Review(reviewId, lectureId, referrer)`로 바텀시트에 진입
+   - `NavigationDestination.Review(courseId, lectureId, referrer)`로 바텀시트에 진입. `lectureId`·`referrer`는 `review_detail` 노출 로그에만 쓴다
    - 바텀시트에서도 강의평 작성 화면으로 진입할 수 있어야 함
 
 3. **강의평 기능 안(강의평 홈·검색·전체보기) > 강의평 상세 (전체 화면)**
-   - `NavigationDestination.ReviewPage(reviewId)`로 전체 화면에 진입
+   - `NavigationDestination.ReviewPage(courseId)`로 전체 화면에 진입
 
 ### 강의평 작성 진입점
 
@@ -129,7 +129,9 @@
 
 작성 진입점(수정 제외)은 더 쓸 수 있는 학기가 없으면 보이지 않는다(시나리오 2의 0번).
 
-어느 진입점에서 들어왔든 작성 완료 시 진입 직전 화면으로 돌아간다(`popBackStack`). 바텀시트 상세에서 진입한 경우 바텀시트 상세로 돌아간다.
+작성 화면은 `NavigationDestination.ReviewWrite(courseId, reviewId, year, semester)`로 진입한다. `reviewId`가 있으면 수정, 없으면 새로 작성이다. 최근 수강 강의에서 진입하면 `year`·`semester`로 수강 학기를 미리 골라 둔다.
+
+작성 완료 시 진입 직전 화면으로 돌아간다(`popBackStack`). 단, 바텀시트 상세에서 진입한 경우에는 바텀시트 아래 화면(강의 상세·검색·북마크 등)으로 돌아간다. 전체 화면으로 이동하면 Navigation이 바텀시트를 백스택에서 빼기 때문이다.
 
 ### 화면 간 이동
 

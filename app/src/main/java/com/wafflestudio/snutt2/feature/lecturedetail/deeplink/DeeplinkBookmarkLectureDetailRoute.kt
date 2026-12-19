@@ -17,6 +17,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wafflestudio.snutt2.domain.model.BuiltInTheme
 import com.wafflestudio.snutt2.domain.model.LectureWithReminderOption
+import com.wafflestudio.snutt2.domain.model.review.CourseId
 import com.wafflestudio.snutt2.feature.lecturedetail.LectureDetail
 import com.wafflestudio.snutt2.logging.AnalyticsScreen
 import com.wafflestudio.snutt2.logging.DetailScreenReferrer
@@ -31,7 +32,7 @@ import com.wafflestudio.snutt2.ui.util.toast
 fun DeeplinkBookmarkLectureDetailRoute(
     vm: DeeplinkBookmarkLectureDetailViewModel = hiltViewModel(),
     onNavigateBack: () -> Unit,
-    onNavigateToReview: (reviewId: String, lectureId: String) -> Unit,
+    onNavigateToReview: (courseId: CourseId, lectureId: String) -> Unit,
 ) {
     val context = LocalContext.current
     val uiState by vm.uiState.collectAsStateWithLifecycle()
@@ -117,7 +118,7 @@ fun DeeplinkBookmarkLectureDetailRoute(
                     onSyllabus = vm::openSyllabus,
                     onReview = {
                         state.lecture.reviewInfo.courseId?.let { courseId ->
-                            onNavigateToReview(courseId.value.toString(), state.lecture.id)
+                            onNavigateToReview(courseId, state.lecture.id)
                         }
                     },
                     onDelete = {},

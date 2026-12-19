@@ -22,6 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wafflestudio.snutt2.R
+import com.wafflestudio.snutt2.domain.model.review.CourseId
 import com.wafflestudio.snutt2.domain.model.review.ReviewId
 import com.wafflestudio.snutt2.domain.model.review.ReviewSemesterSection
 import com.wafflestudio.snutt2.feature.review.components.ReviewDetailedCard
@@ -36,7 +37,11 @@ import com.wafflestudio.snutt2.ui.theme.SNUTTTypography
 import com.wafflestudio.snutt2.ui.util.formatter.toShortYearFormattedString
 
 @Composable
-fun ReviewMyRoute(onNavigateBack: () -> Unit, bottomBar: @Composable () -> Unit) {
+fun ReviewMyRoute(
+    onNavigateBack: () -> Unit,
+    onNavigateEdit: (CourseId, ReviewId) -> Unit,
+    bottomBar: @Composable () -> Unit,
+) {
     ReviewMyScreen(
         sections = emptyList(),
         onBackClick = onNavigateBack,

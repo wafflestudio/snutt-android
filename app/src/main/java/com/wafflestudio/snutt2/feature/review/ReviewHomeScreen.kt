@@ -65,10 +65,11 @@ fun ReviewHomeScreen(
     onOrderBySelected: (ReviewOrderBy) -> Unit,
     onLikeClick: (ReviewId) -> Unit,
     onMoreClick: (ReviewId) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     // 최근 수강 강의는 수강 학기별 섹션으로, 최신 학기부터 보여준다. (CourseBook 의 자연 순서가 최신 우선)
     val takenSections = takenCourses.groupBy { it.takenSemester }.toSortedMap()
-    Column(modifier = Modifier.fillMaxSize().background(SNUTTColors.White900)) {
+    Column(modifier = modifier.fillMaxSize().background(SNUTTColors.White900)) {
         CenteredTopBar(
             height = 47.dp,
             title = {

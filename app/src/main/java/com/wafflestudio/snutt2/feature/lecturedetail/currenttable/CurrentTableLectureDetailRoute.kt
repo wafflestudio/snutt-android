@@ -20,6 +20,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wafflestudio.snutt2.R
 import com.wafflestudio.snutt2.domain.model.LectureColor
 import com.wafflestudio.snutt2.domain.model.LectureReminderOffset
+import com.wafflestudio.snutt2.domain.model.review.CourseId
 import com.wafflestudio.snutt2.logging.AnalyticsScreen
 import com.wafflestudio.snutt2.logging.DetailScreenReferrer
 import com.wafflestudio.snutt2.logging.LectureDetailParameter
@@ -47,7 +48,7 @@ fun CurrentTableLectureDetailRoute(
     onNavigateColorSelector: (LectureColor) -> Unit,
     onNavigateLectureReminder: () -> Unit,
     onNavigateOnboard: () -> Unit,
-    onNavigateToReview: (reviewId: String, lectureId: String) -> Unit,
+    onNavigateToReview: (courseId: CourseId, lectureId: String) -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -209,7 +210,7 @@ fun CurrentTableLectureDetailRoute(
                 onSyllabus = vm::openSyllabus,
                 onReview = {
                     uiState.reviewInfo?.courseId?.let { courseId ->
-                        onNavigateToReview(courseId.value.toString(), vm.getLoggingLectureId())
+                        onNavigateToReview(courseId, vm.getLoggingLectureId())
                     }
                 },
                 onDelete = { vm.requestDeleteLecture() },

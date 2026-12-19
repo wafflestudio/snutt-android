@@ -21,8 +21,10 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.wafflestudio.snutt2.R
+import com.wafflestudio.snutt2.domain.model.CourseBook
 import com.wafflestudio.snutt2.domain.model.LocalLecture
 import com.wafflestudio.snutt2.domain.model.SearchedLecture
+import com.wafflestudio.snutt2.domain.model.review.CourseId
 import com.wafflestudio.snutt2.feature.friend.FriendsRoute
 import com.wafflestudio.snutt2.feature.home.drawer.TimeTableRoute
 import com.wafflestudio.snutt2.feature.home.popups.Popup
@@ -64,8 +66,8 @@ fun HomePageRoute(
     onNavigateReviewSearch: () -> Unit,
     onNavigateReviewAll: () -> Unit,
     onNavigateReviewMy: () -> Unit,
-    onNavigateReviewDetail: (String) -> Unit,
-    onNavigateReviewWrite: (String) -> Unit,
+    onNavigateReviewDetail: (CourseId) -> Unit,
+    onNavigateReviewWrite: (CourseId, CourseBook) -> Unit,
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -162,8 +164,8 @@ private fun HomePageNewScreen(
     onNavigateReviewSearch: () -> Unit,
     onNavigateReviewAll: () -> Unit,
     onNavigateReviewMy: () -> Unit,
-    onNavigateReviewDetail: (String) -> Unit,
-    onNavigateReviewWrite: (String) -> Unit,
+    onNavigateReviewDetail: (CourseId) -> Unit,
+    onNavigateReviewWrite: (CourseId, CourseBook) -> Unit,
     onPopupClickFewDays: () -> Unit,
     onPopupClickClose: () -> Unit,
     onPopupClickImage: () -> Unit,

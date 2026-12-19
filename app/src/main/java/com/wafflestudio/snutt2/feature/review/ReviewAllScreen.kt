@@ -39,7 +39,7 @@ import com.wafflestudio.snutt2.ui.util.formatter.toShortYearFormattedString
 @Composable
 fun ReviewAllRoute(
     onNavigateSearch: () -> Unit,
-    onNavigateDetail: (String) -> Unit,
+    onNavigateDetail: (CourseId) -> Unit,
 ) {
     ReviewAllScreen(
         reviews = emptyList(),
@@ -47,7 +47,7 @@ fun ReviewAllRoute(
         orderBy = ReviewOrderBy.RECOMMENDED,
         onSearchClick = onNavigateSearch,
         onFilterClick = {},
-        onCourseClick = { courseId -> onNavigateDetail(courseId.value.toString()) },
+        onCourseClick = onNavigateDetail,
         onRemoveFilter = {},
         onOrderBySelected = {},
         onLikeClick = {},
