@@ -383,6 +383,12 @@
     <string name="review_review_title">강의 리뷰</string>
     <string name="review_filter_close">필터 닫기</string>
     <string name="review_filter_apply">필터 고정</string>
+    <string name="review_menu_edit">수정하기</string>
+    <string name="review_menu_delete">삭제하기</string>
+    <string name="review_menu_report">신고하기</string>
+    <string name="review_delete_confirm">강의평을 삭제할까요?</string>
+    <string name="review_report_title">강의평 신고</string>
+    <string name="review_report_placeholder">신고 사유를 적어주세요</string>
     <string name="review_load_failed">강의평을 불러오지 못했습니다</string>
     <string name="review_retry">다시 시도</string>
     <string name="user_settings_app_bar_title">내 계정</string>
