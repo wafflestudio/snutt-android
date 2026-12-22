@@ -10,6 +10,7 @@ import com.wafflestudio.snutt2.storage.model.TableTrimParamData
 import com.wafflestudio.snutt2.storage.model.TagLocalEntity
 import com.wafflestudio.snutt2.storage.model.ThemeModeLocalEntity
 import com.wafflestudio.snutt2.storage.model.UserLocalEntity
+import com.wafflestudio.snutt2.storage.model.V2TokensLocalEntity
 import com.wafflestudio.snutt2.storage.pref.PrefContext
 import com.wafflestudio.snutt2.storage.pref.PrefListValueMetaData
 import com.wafflestudio.snutt2.storage.pref.PrefMapValueMetaData
@@ -36,6 +37,17 @@ class SNUTTStorage @Inject constructor(
             key = "pref_key_x_access_token",
             type = String::class.java,
             defaultValue = "",
+        ),
+    )
+
+    /** v2 API 토큰. v1 토큰([accessToken])을 교환해 얻는다. 읽고 쓰기는 [com.wafflestudio.snutt2.network.v2.V2TokenStorage] 로 한다. */
+    val v2Tokens = PrefValue<Optional<V2TokensLocalEntity>>(
+        prefContext,
+        PrefOptionalValueMetaData(
+            domain = DOMAIN_SCOPE_LOGIN,
+            key = "pref_v2_tokens",
+            type = V2TokensLocalEntity::class.java,
+            defaultValue = Optional.empty(),
         ),
     )
 
