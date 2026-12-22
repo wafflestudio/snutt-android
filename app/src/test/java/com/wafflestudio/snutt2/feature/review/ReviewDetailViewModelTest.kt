@@ -359,6 +359,21 @@ class ReviewDetailViewModelTest {
         assertEquals(listOf(CourseId(7) to ReviewOrderBy.RECOMMENDED), fakeReviewRepository.getCourseReviewStreamCalledWith)
     }
 
+    @Test
+    fun `setOrderBy 시 이미 본 정렬로 돌아오면 다시 조회하지 않는다`() = runTest {
+        fakeReviewRepository.courseReviews = listOf(review())
+        val viewModel = createViewModel(courseId = 7)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.reviews.collect {} }
+        viewModel.setOrderBy(ReviewOrderBy.LATEST)
+
+        viewModel.setOrderBy(ReviewOrderBy.RECOMMENDED)
+
+        assertEquals(
+            listOf(CourseId(7) to ReviewOrderBy.RECOMMENDED, CourseId(7) to ReviewOrderBy.LATEST),
+            fakeReviewRepository.getCourseReviewStreamCalledWith,
+        )
+    }
+
     // endregion
 
     // region source: reviewLikes

@@ -46,12 +46,16 @@ class ReviewAllViewModel @Inject constructor(
     private val _uiEvent = MutableSharedFlow<ReviewAllUiEvent>()
     val uiEvent = _uiEvent.asSharedFlow()
 
-    /** 피드가 바뀌면 새 목록. 좋아요 오버레이는 cachedIn 뒤에 얹는다. */
+    /** 피드별 목록. 한 번 본 피드는 불러온 목록을 들고 있어, 피드를 오갈 때 다시 조회하지 않는다. */
+    private val reviewsByFeed = mutableMapOf<ReviewFeed, Flow<PagingData<ReviewWithCourse>>>()
+
+    /** 좋아요 오버레이는 cachedIn 뒤에 얹는다. */
     val reviews: Flow<PagingData<ReviewWithCourse>> = _uiState
         .map { it.feed }
         .distinctUntilChanged()
-        .flatMapLatest { reviewRepository.getFeedReviewStream(it) }
-        .cachedIn(viewModelScope)
+        .flatMapLatest { feed ->
+            reviewsByFeed.getOrPut(feed) { reviewRepository.getFeedReviewStream(feed).cachedIn(viewModelScope) }
+        }
         .combine(reviewRepository.reviewLikes) { data, likes -> data.map { it.copy(review = it.review.withLike(likes)) } }
 
     fun setFeed(feed: ReviewFeed) {

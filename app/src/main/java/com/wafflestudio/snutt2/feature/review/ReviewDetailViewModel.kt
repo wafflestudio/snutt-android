@@ -51,12 +51,16 @@ class ReviewDetailViewModel @Inject constructor(
     private val _uiEvent = MutableSharedFlow<ReviewDetailUiEvent>()
     val uiEvent = _uiEvent.asSharedFlow()
 
-    /** 정렬이 바뀌면 새 목록. 좋아요 오버레이는 cachedIn 뒤에 얹는다. */
+    /** 정렬별 목록. 한 번 본 정렬은 불러온 목록을 들고 있어, 정렬을 오갈 때 다시 조회하지 않는다. */
+    private val reviewsByOrder = mutableMapOf<ReviewOrderBy, Flow<PagingData<Review>>>()
+
+    /** 좋아요 오버레이는 cachedIn 뒤에 얹는다. */
     val reviews: Flow<PagingData<Review>> = _uiState
         .map { it.orderBy }
         .distinctUntilChanged()
-        .flatMapLatest { reviewRepository.getCourseReviewStream(courseId, it) }
-        .cachedIn(viewModelScope)
+        .flatMapLatest { orderBy ->
+            reviewsByOrder.getOrPut(orderBy) { reviewRepository.getCourseReviewStream(courseId, orderBy).cachedIn(viewModelScope) }
+        }
         .combine(reviewRepository.reviewLikes) { data, likes -> data.map { it.withLike(likes) } }
 
     private var contentJob: Job? = null

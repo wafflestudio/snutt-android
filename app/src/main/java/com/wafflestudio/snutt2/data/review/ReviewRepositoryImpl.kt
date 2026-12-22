@@ -88,6 +88,9 @@ class ReviewRepositoryImpl @Inject constructor(
     private val cacheMutex = Mutex()
     private var filterGroupsCache: List<ReviewFilterGroup>? = null
 
+    /** 피드별 미리보기. 홈에서 피드를 오갈 때마다 다시 받지 않도록 "변경" 전까지 다시 쓴다. */
+    private val feedPreviewCache = VersionedCache<ReviewFeed, List<ReviewWithCourse>>()
+
     override val selectedFilters: StateFlow<Set<ReviewFilter>> = storage.reviewSelectedFilters.asStateFlow()
         .map { it.toFilters() }
         .stateIn(externalScope, SharingStarted.Eagerly, storage.reviewSelectedFilters.get().toFilters())
@@ -105,11 +108,13 @@ class ReviewRepositoryImpl @Inject constructor(
 
     // 홈
 
-    override fun getFeedPreview(feed: ReviewFeed): Flow<Result<List<ReviewWithCourse>>> = refetching {
-        api.get_v2_evaluations_tags__tag(tag = feed.toTag())
-            .content
-            .take(FEED_PREVIEW_SIZE)
-            .map { it.toReviewWithCourse() }
+    override fun getFeedPreview(feed: ReviewFeed): Flow<Result<List<ReviewWithCourse>>> = refetching { version ->
+        feedPreviewCache.getOrFetch(feed, version) {
+            api.get_v2_evaluations_tags__tag(tag = feed.toTag())
+                .content
+                .take(FEED_PREVIEW_SIZE)
+                .map { it.toReviewWithCourse() }
+        }
     }.withLikes { reviews, likes -> reviews.map { it.copy(review = it.review.withLike(likes)) } }
 
     override fun getTakenCourses(): Flow<Result<List<TakenCourse>>> = refetching {
@@ -277,10 +282,10 @@ class ReviewRepositoryImpl @Inject constructor(
     /**
      * 구독 시 조회하고, "변경" 마다 재조회한다. 한 번 성공한 뒤의 재조회 실패는 내보내지 않아 마지막 성공을 유지한다.
      */
-    private fun <T> refetching(fetch: suspend () -> T): Flow<Result<T>> = flow {
+    private fun <T> refetching(fetch: suspend (version: Int) -> T): Flow<Result<T>> = flow {
         var loaded = false
-        version.transformLatest {
-            val result = runFetch(fetch)
+        version.transformLatest { version ->
+            val result = runFetch { fetch(version) }
             if (result is Result.Success) loaded = true
             if (result is Result.Success || !loaded) emit(result)
         }.collect { emit(it) }

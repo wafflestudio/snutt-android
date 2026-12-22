@@ -68,7 +68,10 @@ class ReviewHomeViewModel @Inject constructor(
     /** 실패한 섹션만 다시 구독한다. */
     fun retry() {
         val state = _uiState.value
-        if (state.previews is SectionState.Error) loadPreviews()
+        if (state.previews is SectionState.Error) {
+            _uiState.update { it.copy(previews = SectionState.Loading) }
+            loadPreviews()
+        }
         if (state.takenCourses is SectionState.Error) loadTakenCourses()
         if (filterGroups.isEmpty()) viewModelScope.launch { loadFilterGroups() }
     }
@@ -171,16 +174,13 @@ class ReviewHomeViewModel @Inject constructor(
         reviewRepository.setSelectedFilters(reviewRepository.selectedFilters.value - filter)
     }
 
-    /** C-2: 피드가 바뀌면 그 피드의 미리보기를 다시 구독한다. */
+    /** C-2: 피드가 바뀌면 그 피드의 미리보기를 구독한다. 새 미리보기가 올 때까지 보이던 것을 그대로 두어 목록이 깜빡이지 않게 한다. */
     private fun loadPreviews() {
         previewsJob?.cancel()
         previewsJob = viewModelScope.launch {
             _uiState.map { it.feed }
                 .distinctUntilChanged()
-                .flatMapLatest { feed ->
-                    _uiState.update { it.copy(previews = SectionState.Loading) }
-                    reviewRepository.getFeedPreview(feed)
-                }
+                .flatMapLatest { feed -> reviewRepository.getFeedPreview(feed) }
                 .collect { result ->
                     _uiState.update { it.copy(previews = result.toSectionState()) }
                     result.handleFailure()

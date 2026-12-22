@@ -113,6 +113,18 @@ class ReviewAllViewModelTest {
         assertEquals(listOf(ReviewFeed.RECENT), fakeReviewRepository.getFeedReviewStreamCalledWith)
     }
 
+    @Test
+    fun `setFeed 시 이미 본 피드로 돌아오면 다시 조회하지 않는다`() = runTest {
+        fakeReviewRepository.feedReviews = listOf(reviewWithCourse())
+        val viewModel = createViewModel(feed = ReviewFeed.RECENT)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.reviews.collect {} }
+        viewModel.setFeed(ReviewFeed.RECOMMENDED)
+
+        viewModel.setFeed(ReviewFeed.RECENT)
+
+        assertEquals(listOf(ReviewFeed.RECENT, ReviewFeed.RECOMMENDED), fakeReviewRepository.getFeedReviewStreamCalledWith)
+    }
+
     // endregion
 
     // region source: reviewLikes

@@ -47,7 +47,7 @@ interface ReviewRepository {
 
     // 홈
 
-    /** [feed] 의 최신 강의평 3개. */
+    /** [feed] 의 최신 강의평 3개. 한 번 받은 피드는 "변경" 전까지 다시 조회하지 않고 받아 둔 것을 내보낸다. */
     fun getFeedPreview(feed: ReviewFeed): Flow<Result<List<ReviewWithCourse>>>
 
     /** 최근 학기(가장 최근 학기 제외)에 수강한 강의. 같은 강좌를 두 학기에 들었으면 항목도 두 개다. */

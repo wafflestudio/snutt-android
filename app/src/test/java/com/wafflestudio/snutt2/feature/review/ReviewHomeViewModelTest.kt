@@ -260,14 +260,14 @@ class ReviewHomeViewModelTest {
     // region setFeed
 
     @Test
-    fun `setFeed 시 바뀐 피드의 응답이 오기 전까지 미리보기가 Loading이 된다`() = runTest {
+    fun `setFeed 시 바뀐 피드의 응답이 오기 전까지 보이던 미리보기를 유지한다`() = runTest {
         fakeReviewRepository.feedPreview.getValue(ReviewFeed.RECOMMENDED).emit(Result.Success(listOf(reviewWithCourse1)))
         val viewModel = createViewModel()
         val before = viewModel.uiState.value
 
         viewModel.setFeed(ReviewFeed.RECENT)
 
-        assertEquals(before.copy(feed = ReviewFeed.RECENT, previews = SectionState.Loading), viewModel.uiState.value)
+        assertEquals(before.copy(feed = ReviewFeed.RECENT), viewModel.uiState.value)
     }
 
     @Test
