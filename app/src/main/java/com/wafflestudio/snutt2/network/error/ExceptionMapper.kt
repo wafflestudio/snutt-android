@@ -26,6 +26,7 @@ import kotlinx.coroutines.CancellationException
 import okio.IOException
 import timber.log.Timber
 import java.io.EOFException
+import java.net.HttpURLConnection.HTTP_INTERNAL_ERROR
 
 fun Exception.toDomainError(): DomainError {
     Timber.e(this)
@@ -53,9 +54,21 @@ fun Exception.toDomainError(): DomainError {
                 ErrorCode.DISABLED_FEATURE -> DisabledFeature(displayTitle, displayMessage)
                 ErrorCode.LECTURE_TIME_OVERLAP -> LectureOverlap(displayTitle, displayMessage)
                 ErrorCode.EMAIL_NOT_VERIFIED -> EmailNotVerified(displayTitle, displayMessage)
-                ErrorCode.DUPLICATE_EVALUATION -> DuplicateReview(displayTitle, displayMessage)
-                ErrorCode.EVALUATION_NOT_FOUND -> ReviewNotFound(displayTitle, displayMessage)
                 else -> Unknown(displayTitle, displayMessage)
+            }
+        }
+
+        is ProblemHttpException -> {
+            val displayTitle = problem.title ?: ""
+            val displayMessage = problem.detail ?: ""
+            when (problem.typeName) {
+                ProblemType.MISSING_ACCESS_TOKEN -> NoUserToken(displayTitle, displayMessage)
+                ProblemType.INVALID_ACCESS_TOKEN, ProblemType.EXPIRED_ACCESS_TOKEN -> WrongUserToken(displayTitle, displayMessage)
+                ProblemType.EMAIL_NOT_VERIFIED -> EmailNotVerified(displayTitle, displayMessage)
+                ProblemType.DUPLICATE_EVALUATION -> DuplicateReview(displayTitle, displayMessage)
+                ProblemType.EVALUATION_NOT_FOUND -> ReviewNotFound(displayTitle, displayMessage)
+                // 플랫폼 키 오류(wrong-api-key)는 앱 설정 문제라 다시 로그인해도 풀리지 않는다. 인증 에러로 보지 않는다.
+                else -> if (status >= HTTP_INTERNAL_ERROR) ServerFault(displayTitle, displayMessage) else Unknown(displayTitle, displayMessage)
             }
         }
 

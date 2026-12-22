@@ -24,8 +24,4 @@ object ErrorCode {
     const val DUPLICATE_ID = 0x3002
 
     const val USED_EMAIL = 0x9FC5
-
-    // 강의평(ev) API 전용 코드. 서버 V1CompatExceptionHandler.EV_ERROR_CODES 참고
-    const val EVALUATION_NOT_FOUND = 24005
-    const val DUPLICATE_EVALUATION = 29001
 }
