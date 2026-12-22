@@ -310,6 +310,8 @@ internal fun NavGraphBuilder.buildRootNavGraph(
             onNavigateEdit = { courseId, reviewId ->
                 navController.navigate(NavigationDestination.ReviewWrite(courseId = courseId.value, reviewId = reviewId.value))
             },
+            onNavigateOnboard = { navController.navigateAsOrigin(NavigationDestination.Onboard) },
+            onNavigateEmailVerification = { navController.navigateReviewEmailVerification() },
             bottomBar = { ReviewTabBottomBar(navController) },
         )
     }
