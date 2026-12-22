@@ -518,4 +518,6 @@
     <string name="widget_timetable_login_required">Please sign in</string>
     <string name="widget_timetable_image_description">Timetable preview</string>
     <string name="review_no_reviews">No reviews yet.</string>
+    <string name="review_load_failed">Couldn\'t load reviews</string>
+    <string name="review_retry">Try again</string>
 </resources>
