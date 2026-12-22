@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.wafflestudio.snutt2.domain.model.CourseBook
 import com.wafflestudio.snutt2.domain.model.review.CourseId
+import com.wafflestudio.snutt2.domain.model.review.ReviewFeed
 import com.wafflestudio.snutt2.domain.model.review.ReviewOrderBy
 import com.wafflestudio.snutt2.logging.AnalyticsScreen
 import com.wafflestudio.snutt2.logging.compose.logImpression
@@ -36,4 +37,15 @@ fun ReviewRoute(
         onMoreClick = {},
         modifier = Modifier.logImpression(AnalyticsScreen.ReviewHome),
     )
+}
+
+// 피드 선택은 정렬 선택기 UI(추천순/최신순)를 빌려 쓴다. 문구가 정해지면 피드 전용 선택기로 바꾼다.
+internal fun ReviewFeed.toOrderBy(): ReviewOrderBy = when (this) {
+    ReviewFeed.RECOMMENDED -> ReviewOrderBy.RECOMMENDED
+    ReviewFeed.RECENT -> ReviewOrderBy.LATEST
+}
+
+internal fun ReviewOrderBy.toFeed(): ReviewFeed = when (this) {
+    ReviewOrderBy.RECOMMENDED -> ReviewFeed.RECOMMENDED
+    ReviewOrderBy.LATEST -> ReviewFeed.RECENT
 }

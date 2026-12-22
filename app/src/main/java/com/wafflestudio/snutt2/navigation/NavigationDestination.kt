@@ -1,6 +1,7 @@
 package com.wafflestudio.snutt2.navigation
 
 import com.wafflestudio.snutt2.domain.model.LectureColor
+import com.wafflestudio.snutt2.domain.model.review.ReviewFeed
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -185,7 +186,10 @@ sealed interface NavigationDestination {
     data object ReviewSearch : NavigationDestination
 
     @Serializable
-    data object ReviewAll : NavigationDestination
+    data class ReviewAll(
+        /** 처음 보여 줄 피드. 홈에서 고른 피드를 이어 간다. */
+        val feed: ReviewFeed = ReviewFeed.RECOMMENDED,
+    ) : NavigationDestination
 
     @Serializable
     data object ReviewMy : NavigationDestination
