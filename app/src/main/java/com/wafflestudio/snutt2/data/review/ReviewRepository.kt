@@ -8,12 +8,13 @@ import com.wafflestudio.snutt2.domain.model.review.CourseSummary
 import com.wafflestudio.snutt2.domain.model.review.RatedCourse
 import com.wafflestudio.snutt2.domain.model.review.Review
 import com.wafflestudio.snutt2.domain.model.review.ReviewFeed
+import com.wafflestudio.snutt2.domain.model.review.ReviewFilter
+import com.wafflestudio.snutt2.domain.model.review.ReviewFilterGroup
 import com.wafflestudio.snutt2.domain.model.review.ReviewId
 import com.wafflestudio.snutt2.domain.model.review.ReviewInput
 import com.wafflestudio.snutt2.domain.model.review.ReviewLike
 import com.wafflestudio.snutt2.domain.model.review.ReviewOrderBy
 import com.wafflestudio.snutt2.domain.model.review.ReviewSemesterSection
-import com.wafflestudio.snutt2.domain.model.review.ReviewTagGroup
 import com.wafflestudio.snutt2.domain.model.review.ReviewWithCourse
 import com.wafflestudio.snutt2.domain.model.review.TakenCourse
 import kotlinx.coroutines.flow.Flow
@@ -39,7 +40,7 @@ import kotlinx.coroutines.flow.StateFlow
  * - 강의평 수정·삭제가 성공하면 그 강의평을 [reviewLikes] 에서 지운다. 서버는 내용이 바뀐 강의평의 좋아요를 초기화한다.
  * - 로그아웃하면 [reviewLikes] 를 비운다.
  *
- * 실패는 [Result.Fail] 로 돌려준다. 이메일 미인증이면 [getTakenCourses] 를 뺀 모든 요청이
+ * 실패는 [Result.Fail] 로 돌려준다. 이메일 미인증이면 [getTakenCourses]·[getFilterGroups] 를 뺀 모든 요청이
  * [com.wafflestudio.snutt2.domain.EmailNotVerified] 로 실패하며, 화면은 이메일 인증 화면으로 이동시킨다.
  */
 interface ReviewRepository {
@@ -54,18 +55,18 @@ interface ReviewRepository {
 
     // 검색
 
-    /** 검색 필터 태그 그룹. 세션 동안 캐시한다. */
-    suspend fun getTagGroups(): Result<List<ReviewTagGroup>>
+    /** 검색 필터 그룹. 세션 동안 캐시한다. 고를 필터가 없는 그룹은 뺀다. */
+    suspend fun getFilterGroups(): Result<List<ReviewFilterGroup>>
 
     /**
-     * 선택한 검색 필터의 태그 ID. 앱을 다시 켜도 유지되고, 로그아웃하면 지워진다. 이름은 [getTagGroups] 에서 찾는다.
-     * [getTagGroups] 가 성공하면 태그 그룹에 없는 ID 는 지운다(이름을 그릴 수 없어 지울 수도 없는 필터가 되지 않도록).
+     * 선택한 검색 필터. 앱을 다시 켜도 유지되고, 로그아웃하면 지워진다.
+     * [getFilterGroups] 가 성공하면 필터 그룹에 없는 필터는 지운다(더는 고를 수 없는 필터로 검색 결과가 비지 않도록).
      */
-    val selectedTagIds: StateFlow<Set<Long>>
+    val selectedFilters: StateFlow<Set<ReviewFilter>>
 
-    fun setSelectedTagIds(tagIds: Set<Long>)
+    fun setSelectedFilters(filters: Set<ReviewFilter>)
 
-    fun getCourseSearchResultStream(query: String, tagIds: Set<Long>): Flow<PagingData<RatedCourse>>
+    fun getCourseSearchResultStream(query: String, filters: Set<ReviewFilter>): Flow<PagingData<RatedCourse>>
 
     // 목록
 
