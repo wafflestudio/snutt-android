@@ -265,6 +265,8 @@ internal fun NavGraphBuilder.buildRootNavGraph(
             onNavigateEdit = { reviewId ->
                 navController.navigate(NavigationDestination.ReviewWrite(courseId = review.courseId, reviewId = reviewId.value))
             },
+            onNavigateOnboard = { navController.navigateAsOrigin(NavigationDestination.Onboard) },
+            onNavigateEmailVerification = { navController.navigateReviewEmailVerification() },
             impressionParameter = referrer
                 ?.takeIf { review.lectureId.isNotEmpty() }
                 ?.let { ReviewDetailParameter(lectureId = review.lectureId, referrer = it) },
@@ -281,6 +283,8 @@ internal fun NavGraphBuilder.buildRootNavGraph(
             onNavigateEdit = { reviewId ->
                 navController.navigate(NavigationDestination.ReviewWrite(courseId = review.courseId, reviewId = reviewId.value))
             },
+            onNavigateOnboard = { navController.navigateAsOrigin(NavigationDestination.Onboard) },
+            onNavigateEmailVerification = { navController.navigateReviewEmailVerification() },
             modifier = Modifier.fillMaxSize(),
         )
     }
@@ -673,4 +677,9 @@ fun <T : NavigationDestination> NavController.navigateAsOrigin(route: T) {
         launchSingleTop = true
         restoreState = true
     }
+}
+
+/** 강의평 화면 여러 요청이 한꺼번에 이메일 미인증으로 실패해도 인증 화면은 하나만 쌓는다. */
+private fun NavController.navigateReviewEmailVerification() {
+    navigate(NavigationDestination.EmailVerification) { launchSingleTop = true }
 }

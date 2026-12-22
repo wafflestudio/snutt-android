@@ -13,24 +13,32 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.Divider
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.paging.LoadState
+import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.itemKey
 import com.wafflestudio.snutt2.R
-import com.wafflestudio.snutt2.domain.model.review.CourseSummary
 import com.wafflestudio.snutt2.domain.model.review.Review
 import com.wafflestudio.snutt2.domain.model.review.ReviewId
 import com.wafflestudio.snutt2.domain.model.review.ReviewOrderBy
 import com.wafflestudio.snutt2.feature.review.components.ReviewDetailedCard
 import com.wafflestudio.snutt2.feature.review.components.ReviewEmptyReviewPrompt
+import com.wafflestudio.snutt2.feature.review.components.ReviewLoadError
 import com.wafflestudio.snutt2.feature.review.components.ReviewSortSelector
 import com.wafflestudio.snutt2.feature.review.components.ReviewStarRating
 import com.wafflestudio.snutt2.feature.review.components.ReviewWriteButton
@@ -43,49 +51,92 @@ import com.wafflestudio.snutt2.ui.components.compose.clicks
 import com.wafflestudio.snutt2.ui.preview.ReviewPreviewData
 import com.wafflestudio.snutt2.ui.preview.SnuttPreview
 import com.wafflestudio.snutt2.ui.preview.SnuttPreviewSurface
+import com.wafflestudio.snutt2.ui.preview.rememberFakeLazyPagingItems
 import com.wafflestudio.snutt2.ui.theme.SNUTTColors
 import com.wafflestudio.snutt2.ui.theme.SNUTTTypography
+import com.wafflestudio.snutt2.ui.util.toast
 
 @Composable
 fun ReviewDetailRoute(
     onNavigateBack: () -> Unit,
     onNavigateWrite: () -> Unit,
     onNavigateEdit: (ReviewId) -> Unit,
+    onNavigateOnboard: () -> Unit,
+    onNavigateEmailVerification: () -> Unit,
     modifier: Modifier = Modifier.fillMaxHeight(0.95f),
     /** 강의평 기능 밖에서 바텀시트로 열었을 때의 review_detail 노출 로그. */
     impressionParameter: ReviewDetailParameter? = null,
+    viewModel: ReviewDetailViewModel = hiltViewModel(),
 ) {
+    val context = LocalContext.current
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val reviews = viewModel.reviews.collectAsLazyPagingItems()
+    val deletedMessage = stringResource(R.string.review_deleted)
+    val reportedMessage = stringResource(R.string.review_reported)
+
+    LaunchedEffect(Unit) {
+        viewModel.uiEvent.collect { event ->
+            when (event) {
+                is ReviewDetailUiEvent.NavigateEdit -> onNavigateEdit(event.reviewId)
+                ReviewDetailUiEvent.ReviewDeleted -> context.toast(deletedMessage)
+                ReviewDetailUiEvent.ReviewReported -> context.toast(reportedMessage)
+                is ReviewDetailUiEvent.Error -> context.handleReviewErrorAction(event.action, onNavigateOnboard, onNavigateEmailVerification)
+            }
+        }
+    }
+
+    val refreshState = reviews.loadState.refresh
+    LaunchedEffect(refreshState) {
+        if (refreshState is LoadState.Error) viewModel.onLoadError(refreshState.error)
+    }
+
     ReviewDetailScreen(
-        summary = null,
-        canWriteReview = false,
-        reviews = emptyList(),
-        orderBy = ReviewOrderBy.RECOMMENDED,
+        contentState = uiState.contentState,
+        reviews = reviews,
+        orderBy = uiState.orderBy,
         onBackClick = onNavigateBack,
         onWriteClick = onNavigateWrite,
-        onOrderBySelected = {},
-        onLikeClick = {},
-        onMoreClick = {},
-        highlightedReviewId = null,
+        onRetryClick = {
+            viewModel.retry()
+            reviews.retry()
+        },
+        onOrderBySelected = viewModel::setOrderBy,
+        onLikeClick = viewModel::toggleLike,
+        onMoreClick = viewModel::openMenu,
         modifier = impressionParameter
             ?.let { modifier.logImpression(AnalyticsScreen.ReviewDetail(it)) }
             ?: modifier,
+    )
+
+    ReviewDialogs(
+        state = uiState.dialogState,
+        onEditClick = viewModel::onEditClick,
+        onDeleteClick = viewModel::onDeleteClick,
+        onReportClick = viewModel::onReportClick,
+        onConfirmDelete = viewModel::confirmDelete,
+        onReportContentChange = viewModel::setReportContent,
+        onSubmitReport = viewModel::submitReport,
+        onDismiss = viewModel::dismissDialog,
     )
 }
 
 @Composable
 fun ReviewDetailScreen(
-    summary: CourseSummary?,
-    canWriteReview: Boolean,
-    reviews: List<Review>,
+    contentState: ReviewDetailUiState.ContentState,
+    reviews: LazyPagingItems<Review>,
     orderBy: ReviewOrderBy,
     onBackClick: () -> Unit,
     onWriteClick: () -> Unit,
+    onRetryClick: () -> Unit,
     onOrderBySelected: (ReviewOrderBy) -> Unit,
-    onLikeClick: (ReviewId) -> Unit,
-    onMoreClick: (ReviewId) -> Unit,
+    onLikeClick: (Review) -> Unit,
+    onMoreClick: (Review) -> Unit,
     highlightedReviewId: ReviewId? = null,
     modifier: Modifier = Modifier,
 ) {
+    val loaded = contentState as? ReviewDetailUiState.ContentState.Loaded
+    val summary = loaded?.summary
+    val canWriteReview = loaded?.canWriteReview == true
     Column(modifier = modifier.fillMaxSize().background(SNUTTColors.White900)) {
         CenteredTopBar(
             height = 47.dp,
@@ -97,6 +148,9 @@ fun ReviewDetailScreen(
                 }
             },
         )
+        if (contentState is ReviewDetailUiState.ContentState.Error) {
+            ReviewLoadError(onRetryClick = onRetryClick, modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp))
+        }
         if (summary != null) {
             val course = summary.course
             Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
@@ -154,7 +208,8 @@ fun ReviewDetailScreen(
         )
         Box(modifier = Modifier.weight(1f)) {
             LazyColumn {
-                if (reviews.isEmpty() && summary != null && canWriteReview) {
+                val reviewsLoaded = reviews.loadState.refresh is LoadState.NotLoading
+                if (reviewsLoaded && reviews.itemCount == 0 && summary != null && canWriteReview) {
                     item {
                         ReviewEmptyReviewPrompt(
                             courseTitle = summary.course.title,
@@ -163,7 +218,8 @@ fun ReviewDetailScreen(
                         )
                     }
                 }
-                items(reviews) { review ->
+                items(count = reviews.itemCount, key = reviews.itemKey { it.id.value }) { index ->
+                    val review = reviews[index] ?: return@items
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -173,8 +229,8 @@ fun ReviewDetailScreen(
                     ) {
                         ReviewDetailedCard(
                             review = review,
-                            onLikeClick = { onLikeClick(review.id) },
-                            onMoreClick = { onMoreClick(review.id) },
+                            onLikeClick = { onLikeClick(review) },
+                            onMoreClick = { onMoreClick(review) },
                             modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
                         )
                     }
@@ -204,12 +260,12 @@ private fun ReviewSummaryMetric(label: String, value: Double?) {
 private fun ReviewDetailScreen_Default() {
     SnuttPreviewSurface {
         ReviewDetailScreen(
-            summary = ReviewPreviewData.courseSummary,
-            canWriteReview = true,
-            reviews = ReviewPreviewData.reviews,
+            contentState = ReviewDetailUiState.ContentState.Loaded(ReviewPreviewData.courseSummary, canWriteReview = true),
+            reviews = rememberFakeLazyPagingItems(ReviewPreviewData.reviews),
             orderBy = ReviewOrderBy.RECOMMENDED,
             onBackClick = {},
             onWriteClick = {},
+            onRetryClick = {},
             onOrderBySelected = {},
             onLikeClick = {},
             onMoreClick = {},
@@ -222,12 +278,12 @@ private fun ReviewDetailScreen_Default() {
 private fun ReviewDetailScreen_Submitted() {
     SnuttPreviewSurface {
         ReviewDetailScreen(
-            summary = ReviewPreviewData.courseSummary,
-            canWriteReview = true,
-            reviews = ReviewPreviewData.reviews,
+            contentState = ReviewDetailUiState.ContentState.Loaded(ReviewPreviewData.courseSummary, canWriteReview = true),
+            reviews = rememberFakeLazyPagingItems(ReviewPreviewData.reviews),
             orderBy = ReviewOrderBy.RECOMMENDED,
             onBackClick = {},
             onWriteClick = {},
+            onRetryClick = {},
             onOrderBySelected = {},
             onLikeClick = {},
             onMoreClick = {},

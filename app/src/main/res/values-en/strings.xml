@@ -522,8 +522,10 @@
     <string name="review_menu_delete">Delete</string>
     <string name="review_menu_report">Report</string>
     <string name="review_delete_confirm">Delete this review?</string>
+    <string name="review_deleted">Review deleted</string>
     <string name="review_report_title">Report review</string>
     <string name="review_report_placeholder">Tell us why you are reporting this review</string>
+    <string name="review_reported">Your report has been submitted</string>
     <string name="review_load_failed">Couldn\'t load reviews</string>
     <string name="review_retry">Try again</string>
 </resources>
