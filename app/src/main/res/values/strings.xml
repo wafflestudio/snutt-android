@@ -365,6 +365,7 @@
     <string name="review_my_reviews">나의 강의평</string>
     <string name="review_detail_title">강의평 상세</string>
     <string name="review_write_title">강의평 작성</string>
+    <string name="review_edit_title">강의평 수정</string>
     <string name="review_credits">%d학점</string>
     <string name="review_count_format">%d건</string>
     <string name="review_search_empty">강의명 및 교수명을 검색하세요</string>

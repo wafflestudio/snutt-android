@@ -315,7 +315,11 @@ internal fun NavGraphBuilder.buildRootNavGraph(
     }
 
     composableAnimated<NavigationDestination.ReviewWrite>(scheme) {
-        ReviewWriteRoute(onNavigateBack = { navController.popBackStack() })
+        ReviewWriteRoute(
+            onNavigateBack = { navController.popBackStack() },
+            onNavigateOnboard = { navController.navigateAsOrigin(NavigationDestination.Onboard) },
+            onNavigateEmailVerification = { navController.navigateReviewEmailVerification() },
+        )
     }
 
     composableAnimated<NavigationDestination.DeeplinkTimetableLectureDetail>(scheme) {
