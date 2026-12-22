@@ -22,6 +22,7 @@ import com.wafflestudio.snutt2.domain.UsedEmail
 import com.wafflestudio.snutt2.domain.WrongApiKey
 import com.wafflestudio.snutt2.domain.WrongPassword
 import com.wafflestudio.snutt2.domain.WrongUserToken
+import com.wafflestudio.snutt2.network.v2.V2TokenRequestFailedException
 import kotlinx.coroutines.CancellationException
 import okio.IOException
 import timber.log.Timber
@@ -33,6 +34,7 @@ fun Exception.toDomainError(): DomainError {
 
     return when (this) {
         is EOFException -> EOF("", "")
+        is V2TokenRequestFailedException -> failure.toDomainError()
         is IOException -> NetworkDisconnect("", "")
         is CancellationException -> Nothing("", "")
         is ErrorParsedHttpException -> {

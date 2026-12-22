@@ -7,6 +7,7 @@ import com.wafflestudio.snutt2.domain.ReviewNotFound
 import com.wafflestudio.snutt2.domain.ServerFault
 import com.wafflestudio.snutt2.domain.Unknown
 import com.wafflestudio.snutt2.domain.WrongUserToken
+import com.wafflestudio.snutt2.network.v2.V2TokenRequestFailedException
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -69,5 +70,12 @@ class ProblemErrorMappingTest {
     @Test
     fun `제목과 메시지가 없으면 빈 문자열로 둔다`() {
         assertEquals(Unknown("", ""), problem(400, type = null, title = null, detail = null).toDomainError())
+    }
+
+    @Test
+    fun `토큰 요청 실패는 네트워크 에러가 아니라 실제 실패로 바꾼다`() {
+        val failure = V2TokenRequestFailedException(problem(403, "/problems/wrong-api-key", title = "로그인 실패", detail = "API 키가 잘못되었습니다"))
+
+        assertEquals(Unknown("로그인 실패", "API 키가 잘못되었습니다"), failure.toDomainError())
     }
 }
