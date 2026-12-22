@@ -204,6 +204,17 @@ class SNUTTStorage @Inject constructor(
         ),
     )
 
+    /** 강의평 검색에서 선택한 필터. 형식은 data.mapper 의 ReviewFilter.encode 참고. */
+    val reviewSelectedFilters = PrefValue<List<String>>(
+        prefContext,
+        PrefListValueMetaData(
+            domain = DOMAIN_SCOPE_LOGIN,
+            key = "review_selected_filters",
+            type = String::class.java,
+            defaultValue = listOf(),
+        ),
+    )
+
     fun clearLoginScope() {
         prefContext.clear(DOMAIN_SCOPE_LOGIN)
         prefContext.clear(DOMAIN_SCOPE_CURRENT_VERSION)
