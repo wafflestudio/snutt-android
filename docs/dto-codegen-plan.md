@@ -38,6 +38,7 @@
 - 스펙 JSON 은 저장소에 저장하지 않는다. 생성 결과만 커밋하며, 스펙 변경은 생성 결과의 diff 로 리뷰한다.
 - 스펙은 항상 dev 서버에서 받는다. dev 가 prod 보다 앞서 있으면 prod 에 없는 필드가 생성 결과에 들어갈 수 있으므로, 커밋 전에 diff 를 리뷰한다.
 - 생성 범위는 스펙 전체다. 단, Retrofit 으로 표현할 수 없는 강의평 서버 프록시 `/v1/ev-service/**` 는 제외한다.
+- `snutt-v2` 의 v2 API(`/v2/**`)는 별도 태스크 `./gradlew :app:generateV2OpenApi` 로 생성한다. 앱은 아직 대부분 v1 을 쓰므로, v2 로 옮긴 기능의 경로만 골라(`includedPathPrefixes`) DTO `com.wafflestudio.snutt2.network.dto.v2openapi`, 인터페이스 `com.wafflestudio.snutt2.network.api.v2openapi.SNUTTV2Api` 로 생성한다. 지금은 강의평과 v2 토큰 교환·갱신 경로다. v2 로 옮기는 기능이 늘면 prefix 를 추가한다. 기존 태스크가 생성 전에 `openapi` 패키지를 하위까지 비우므로 그 아래가 아닌 형제 패키지에 둔다. enum adapter 함수는 `ApplicationModule.provideMoshi()` 에서 alias(`addGeneratedV2EnumAdapters`)로 함께 등록한다.
 - 출력 패키지는 DTO `com.wafflestudio.snutt2.network.dto.openapi`, 인터페이스 `com.wafflestudio.snutt2.network.api.openapi` 다. 생성 전에 두 패키지 디렉터리를 비운다.
 - DTO 패키지에는 스키마별 DTO 파일 외에 enum adapter 등록 함수 `Moshi.Builder.addGeneratedEnumAdapters()` 를 담은 `GeneratedEnumAdapters.kt` 가 생성된다. 이 파일명과 같은 이름의 스키마가 있으면 생성을 실패시킨다.
 - 생성 결과는 다른 소스와 같이 ktlint 대상이다. 출력은 결정적이므로 같은 스펙이면 같은 코드가 나온다.
@@ -63,6 +64,8 @@
 ### 타입
 
 - 스펙의 `required` 필드는 non-null, 그 외는 `T? = null` 이다.
+- OpenAPI 3.1 의 nullable 표기 `type: ["string", "null"]` 은 `String?` 이다. null 이 아닌 타입이 둘 이상이면 생성을 실패시킨다.
+- parameter(path, query)의 string enum 은 인터페이스의 nested enum 이다. 이름은 parameter 이름의 PascalCase, 상수명은 값을 대문자로 바꾼 것이고(`latest` → `LATEST`), 실제 값은 `toString()` 으로 돌려준다(Retrofit 은 parameter 를 `toString()` 으로 보낸다). 요청 방향이라 `UNKNOWN` 은 두지 않는다. 같은 이름의 parameter 가 같은 값이면 enum 하나를 함께 쓰고, 다른 값이면 생성을 실패시킨다. integer enum parameter 는 지금처럼 `Int` 다.
 - 생성 enum 에는 마지막 상수로 `UNKNOWN` 을 추가한다. 스펙의 enum 에 `UNKNOWN` 값이 있으면 생성을 실패시킨다.
 - `addGeneratedEnumAdapters()` 는 생성 enum 마다 `moshi-adapters` 의 `EnumJsonAdapter.create(X::class.java).withUnknownFallback(X.UNKNOWN).nullSafe()` 를 등록해, 스펙에 없는 값을 `UNKNOWN` 으로 읽는다. 운영 Moshi(`ApplicationModule.provideMoshi()`)가 이 함수를 호출하며, Moshi 를 쓰는 테스트도 `provideMoshi()` 를 쓴다.
 - `UNKNOWN` 은 생성 DTO 에만 있고 DTO → 도메인 mapper 가 걸러낸다. 도메인 enum·도메인 모델에는 `UNKNOWN` 이나 그에 대응하는 값·nullable 이 없다. 필드별 처리는 `docs/dto-migration-issues.md` 2번.
