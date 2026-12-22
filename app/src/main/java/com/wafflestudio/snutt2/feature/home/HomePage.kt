@@ -25,6 +25,8 @@ import com.wafflestudio.snutt2.domain.model.CourseBook
 import com.wafflestudio.snutt2.domain.model.LocalLecture
 import com.wafflestudio.snutt2.domain.model.SearchedLecture
 import com.wafflestudio.snutt2.domain.model.review.CourseId
+import com.wafflestudio.snutt2.domain.model.review.ReviewFeed
+import com.wafflestudio.snutt2.domain.model.review.ReviewId
 import com.wafflestudio.snutt2.feature.friend.FriendsRoute
 import com.wafflestudio.snutt2.feature.home.drawer.TimeTableRoute
 import com.wafflestudio.snutt2.feature.home.popups.Popup
@@ -64,10 +66,12 @@ fun HomePageRoute(
     onNavigateTest: () -> Unit,
     onNavigateToReview: (SearchedLecture) -> Unit,
     onNavigateReviewSearch: () -> Unit,
-    onNavigateReviewAll: () -> Unit,
+    onNavigateReviewAll: (ReviewFeed) -> Unit,
     onNavigateReviewMy: () -> Unit,
     onNavigateReviewDetail: (CourseId) -> Unit,
     onNavigateReviewWrite: (CourseId, CourseBook) -> Unit,
+    onNavigateReviewEdit: (CourseId, ReviewId) -> Unit,
+    onNavigateEmailVerification: () -> Unit,
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -126,6 +130,8 @@ fun HomePageRoute(
         onNavigateReviewMy = onNavigateReviewMy,
         onNavigateReviewDetail = onNavigateReviewDetail,
         onNavigateReviewWrite = onNavigateReviewWrite,
+        onNavigateReviewEdit = onNavigateReviewEdit,
+        onNavigateEmailVerification = onNavigateEmailVerification,
         onPopupClickFewDays = viewModel::closePopupWithHiddenDays,
         onPopupClickClose = viewModel::closePopup,
         onPopupClickImage = viewModel::onPopupImageClick,
@@ -162,10 +168,12 @@ private fun HomePageNewScreen(
     onNavigateTest: () -> Unit,
     onNavigateToReview: (SearchedLecture) -> Unit,
     onNavigateReviewSearch: () -> Unit,
-    onNavigateReviewAll: () -> Unit,
+    onNavigateReviewAll: (ReviewFeed) -> Unit,
     onNavigateReviewMy: () -> Unit,
     onNavigateReviewDetail: (CourseId) -> Unit,
     onNavigateReviewWrite: (CourseId, CourseBook) -> Unit,
+    onNavigateReviewEdit: (CourseId, ReviewId) -> Unit,
+    onNavigateEmailVerification: () -> Unit,
     onPopupClickFewDays: () -> Unit,
     onPopupClickClose: () -> Unit,
     onPopupClickImage: () -> Unit,
@@ -222,6 +230,9 @@ private fun HomePageNewScreen(
             onNavigateMy = onNavigateReviewMy,
             onNavigateDetail = onNavigateReviewDetail,
             onNavigateWrite = onNavigateReviewWrite,
+            onNavigateEdit = onNavigateReviewEdit,
+            onNavigateOnboard = onNavigateOnboardAsOrigin,
+            onNavigateEmailVerification = onNavigateEmailVerification,
         )
 
         HomeItem.Friends -> FriendsRoute(bottomBar = bottomBar)

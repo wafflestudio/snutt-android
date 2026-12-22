@@ -132,7 +132,7 @@ internal fun NavGraphBuilder.buildRootNavGraph(
                 }
             },
             onNavigateReviewSearch = { navController.navigate(NavigationDestination.ReviewSearch) },
-            onNavigateReviewAll = { navController.navigate(NavigationDestination.ReviewAll()) },
+            onNavigateReviewAll = { feed -> navController.navigate(NavigationDestination.ReviewAll(feed)) },
             onNavigateReviewMy = { navController.navigate(NavigationDestination.ReviewMy) },
             onNavigateReviewDetail = { courseId -> navController.navigate(NavigationDestination.ReviewPage(courseId.value)) },
             onNavigateReviewWrite = { courseId, semester ->
@@ -140,6 +140,10 @@ internal fun NavGraphBuilder.buildRootNavGraph(
                     NavigationDestination.ReviewWrite(courseId = courseId.value, year = semester.year, semester = semester.semester),
                 )
             },
+            onNavigateReviewEdit = { courseId, reviewId ->
+                navController.navigate(NavigationDestination.ReviewWrite(courseId = courseId.value, reviewId = reviewId.value))
+            },
+            onNavigateEmailVerification = { navController.navigateReviewEmailVerification() },
         )
     }
 

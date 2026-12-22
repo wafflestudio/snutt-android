@@ -26,15 +26,19 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wafflestudio.snutt2.R
 import com.wafflestudio.snutt2.domain.model.review.CourseId
-import com.wafflestudio.snutt2.domain.model.review.ReviewId
+import com.wafflestudio.snutt2.domain.model.review.Review
+import com.wafflestudio.snutt2.domain.model.review.ReviewCourse
+import com.wafflestudio.snutt2.domain.model.review.ReviewFilter
 import com.wafflestudio.snutt2.domain.model.review.ReviewOrderBy
 import com.wafflestudio.snutt2.domain.model.review.ReviewWithCourse
 import com.wafflestudio.snutt2.domain.model.review.TakenCourse
+import com.wafflestudio.snutt2.feature.review.ReviewHomeUiState.SectionState
 import com.wafflestudio.snutt2.feature.review.components.ReviewCard
 import com.wafflestudio.snutt2.feature.review.components.ReviewDetailedCard
 import com.wafflestudio.snutt2.feature.review.components.ReviewEmptyCourseCard
 import com.wafflestudio.snutt2.feature.review.components.ReviewFilterTag
 import com.wafflestudio.snutt2.feature.review.components.ReviewLectureListItem
+import com.wafflestudio.snutt2.feature.review.components.ReviewLoadError
 import com.wafflestudio.snutt2.feature.review.components.ReviewSearchField
 import com.wafflestudio.snutt2.feature.review.components.ReviewSortSelector
 import com.wafflestudio.snutt2.feature.review.components.ReviewWriteButton
@@ -50,25 +54,26 @@ import com.wafflestudio.snutt2.ui.util.formatter.toShortYearFormattedString
 
 @Composable
 fun ReviewHomeScreen(
-    previews: List<ReviewWithCourse>,
+    previews: SectionState<List<ReviewWithCourse>>,
     orderBy: ReviewOrderBy,
-    takenCourses: List<TakenCourse>,
-    filters: List<String>,
+    takenCourses: SectionState<List<TakenCourse>>,
+    filters: List<ReviewFilter>,
     bottomBar: @Composable () -> Unit,
     onSearchClick: () -> Unit,
     onFilterClick: () -> Unit,
     onAllClick: () -> Unit,
     onMyClick: () -> Unit,
+    onRetryClick: () -> Unit,
     onCourseClick: (CourseId) -> Unit,
     onWriteClick: (TakenCourse) -> Unit,
-    onRemoveFilter: (String) -> Unit,
+    onRemoveFilter: (ReviewFilter) -> Unit,
     onOrderBySelected: (ReviewOrderBy) -> Unit,
-    onLikeClick: (ReviewId) -> Unit,
-    onMoreClick: (ReviewId) -> Unit,
+    onLikeClick: (Review) -> Unit,
+    onMoreClick: (ReviewCourse, Review) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // 최근 수강 강의는 수강 학기별 섹션으로, 최신 학기부터 보여준다. (CourseBook 의 자연 순서가 최신 우선)
-    val takenSections = takenCourses.groupBy { it.takenSemester }.toSortedMap()
+    val takenSections = (takenCourses as? SectionState.Loaded)?.data.orEmpty().groupBy { it.takenSemester }.toSortedMap()
     Column(modifier = modifier.fillMaxSize().background(SNUTTColors.White900)) {
         CenteredTopBar(
             height = 47.dp,
@@ -95,17 +100,21 @@ fun ReviewHomeScreen(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp),
                 ) {
-                    items(filters) { filter -> ReviewFilterTag(filter, onRemove = { onRemoveFilter(filter) }) }
+                    items(filters, key = { it.toString() }) { filter -> ReviewFilterTag(filter.label(), onRemove = { onRemoveFilter(filter) }) }
                 }
                 Spacer(Modifier.height(12.dp))
                 Divider(modifier = Modifier.padding(horizontal = 20.dp), color = SNUTTColors.LineLight, thickness = 0.5.dp)
                 Spacer(Modifier.height(12.dp))
                 ReviewSortSelector(orderBy, onOrderBySelected = onOrderBySelected, modifier = Modifier.padding(horizontal = 20.dp))
             }
-            if (previews.isEmpty()) {
-                item { Text(stringResource(R.string.review_no_reviews), modifier = Modifier.padding(20.dp)) }
+            when (previews) {
+                SectionState.Error -> item { ReviewLoadError(onRetryClick, Modifier.fillMaxWidth().padding(vertical = 20.dp)) }
+                is SectionState.Loaded -> if (previews.data.isEmpty()) {
+                    item { Text(stringResource(R.string.review_no_reviews), modifier = Modifier.padding(20.dp)) }
+                }
+                SectionState.Loading -> Unit
             }
-            items(previews, key = { it.review.id.value }) { (review, course) ->
+            items((previews as? SectionState.Loaded)?.data.orEmpty(), key = { it.review.id.value }) { (review, course) ->
                 Spacer(Modifier.height(12.dp))
                 ReviewCard(
                     title = course.title,
@@ -115,7 +124,7 @@ fun ReviewHomeScreen(
                     semester = review.semester.toShortYearFormattedString(LocalContext.current),
                     likeCount = review.likeCount.toInt(),
                     liked = review.isLiked,
-                    onLikeClick = { onLikeClick(review.id) },
+                    onLikeClick = { onLikeClick(review) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .clicks { onCourseClick(course.id) }
@@ -159,21 +168,7 @@ fun ReviewHomeScreen(
                             style = SNUTTTypography.body1.copy(color = SNUTTColors.DarkMintText),
                         )
                         if (index == 0) {
-                            Row(
-                                modifier = Modifier.clicks(onClick = onMyClick),
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.review_my_reviews),
-                                    style = SNUTTTypography.body2.copy(fontSize = 13.sp, color = SNUTTColors.TextAlternative),
-                                )
-                                SnuttIcon(
-                                    R.drawable.ic_arrow_down,
-                                    modifier = Modifier.size(18.dp).rotate(-90f),
-                                    colorFilter = ColorFilter.tint(SNUTTColors.TextAlternative),
-                                )
-                            }
+                            ReviewMyReviewsLink(onMyClick)
                         }
                     }
                 }
@@ -188,8 +183,42 @@ fun ReviewHomeScreen(
                     Divider(modifier = Modifier.padding(horizontal = 20.dp), color = SNUTTColors.LineLight, thickness = 0.5.dp)
                 }
             }
+            if (takenSections.isEmpty()) {
+                // 최근 수강 강의가 없거나 못 불러와도 나의 강의평으로는 갈 수 있어야 한다.
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().height(39.dp).padding(horizontal = 20.dp),
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        ReviewMyReviewsLink(onMyClick)
+                    }
+                }
+            }
+            if (takenCourses is SectionState.Error) {
+                item { ReviewLoadError(onRetryClick, Modifier.fillMaxWidth().padding(vertical = 20.dp)) }
+            }
         }
         bottomBar()
+    }
+}
+
+@Composable
+private fun ReviewMyReviewsLink(onClick: () -> Unit) {
+    Row(
+        modifier = Modifier.clicks(onClick = onClick),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(R.string.review_my_reviews),
+            style = SNUTTTypography.body2.copy(fontSize = 13.sp, color = SNUTTColors.TextAlternative),
+        )
+        SnuttIcon(
+            R.drawable.ic_arrow_down,
+            modifier = Modifier.size(18.dp).rotate(-90f),
+            colorFilter = ColorFilter.tint(SNUTTColors.TextAlternative),
+        )
     }
 }
 
@@ -198,8 +227,8 @@ private fun TakenCourseItem(
     taken: TakenCourse,
     onCourseClick: (CourseId) -> Unit,
     onWriteClick: (TakenCourse) -> Unit,
-    onLikeClick: (ReviewId) -> Unit,
-    onMoreClick: (ReviewId) -> Unit,
+    onLikeClick: (Review) -> Unit,
+    onMoreClick: (ReviewCourse, Review) -> Unit,
 ) {
     val course = taken.course
     if (taken.recentReviews.isEmpty()) {
@@ -232,8 +261,8 @@ private fun TakenCourseItem(
     taken.recentReviews.forEach { review ->
         ReviewDetailedCard(
             review = review,
-            onLikeClick = { onLikeClick(review.id) },
-            onMoreClick = { onMoreClick(review.id) },
+            onLikeClick = { onLikeClick(review) },
+            onMoreClick = { onMoreClick(course, review) },
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
         )
     }
@@ -244,21 +273,22 @@ private fun TakenCourseItem(
 private fun ReviewHomeScreen_Default() {
     SnuttPreviewSurface {
         ReviewHomeScreen(
-            previews = ReviewPreviewData.reviewsWithCourse,
+            previews = SectionState.Loaded(ReviewPreviewData.reviewsWithCourse),
             orderBy = ReviewOrderBy.RECOMMENDED,
-            takenCourses = ReviewPreviewData.takenCourses,
-            filters = listOf("1학년", "디자인과", "3학점", "2학점"),
+            takenCourses = SectionState.Loaded(ReviewPreviewData.takenCourses),
+            filters = ReviewPreviewData.filters,
             bottomBar = {},
             onSearchClick = {},
             onFilterClick = {},
             onAllClick = {},
             onMyClick = {},
+            onRetryClick = {},
             onCourseClick = {},
             onWriteClick = {},
             onRemoveFilter = {},
             onOrderBySelected = {},
             onLikeClick = {},
-            onMoreClick = {},
+            onMoreClick = { _, _ -> },
         )
     }
 }
