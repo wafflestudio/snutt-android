@@ -293,6 +293,8 @@ internal fun NavGraphBuilder.buildRootNavGraph(
         ReviewSearchRoute(
             onNavigateBack = { navController.popBackStack() },
             onNavigateDetail = { courseId -> navController.navigate(NavigationDestination.ReviewPage(courseId.value)) },
+            onNavigateOnboard = { navController.navigateAsOrigin(NavigationDestination.Onboard) },
+            onNavigateEmailVerification = { navController.navigateReviewEmailVerification() },
             bottomBar = { ReviewTabBottomBar(navController) },
         )
     }
