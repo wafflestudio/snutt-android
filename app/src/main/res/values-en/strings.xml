@@ -529,4 +529,5 @@
     <string name="review_load_failed">Couldn\'t load reviews</string>
     <string name="review_retry">Try again</string>
     <string name="review_edit_title">Edit review</string>
+    <string name="review_filter_semester">Semester</string>
 </resources>

@@ -8,6 +8,7 @@ import com.wafflestudio.snutt2.domain.model.review.CourseSummary
 import com.wafflestudio.snutt2.domain.model.review.RatedCourse
 import com.wafflestudio.snutt2.domain.model.review.Review
 import com.wafflestudio.snutt2.domain.model.review.ReviewCourse
+import com.wafflestudio.snutt2.domain.model.review.ReviewFilter
 import com.wafflestudio.snutt2.domain.model.review.ReviewId
 import com.wafflestudio.snutt2.domain.model.review.ReviewMetrics
 import com.wafflestudio.snutt2.domain.model.review.ReviewSemesterSection
@@ -100,5 +101,12 @@ object ReviewPreviewData {
             semester = spring2025,
             reviews = listOf(reviewsWithCourse[1].copy(review = reviews[1].copy(semester = spring2025, isMine = true))),
         ),
+    )
+
+    val filters = listOf(
+        ReviewFilter.Department("디자인과"),
+        ReviewFilter.AcademicYear("1학년"),
+        ReviewFilter.Credit(3),
+        ReviewFilter.Credit(2),
     )
 }
