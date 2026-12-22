@@ -7,6 +7,7 @@ object ErrorCode {
 
     const val LECTURE_TIME_OVERLAP = 0x300C
     const val INVALID_EMAIL = 0x300F
+    const val EMAIL_NOT_VERIFIED = 0x3011
     const val PAST_SEMESTER = 0x9C58
     const val DISABLED_FEATURE = 0x9C59
     // Client-Side 에러 코드 (추후 추가)

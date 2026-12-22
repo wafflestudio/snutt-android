@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -22,19 +21,21 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.wafflestudio.snutt2.R
+import com.wafflestudio.snutt2.domain.model.CourseBook
 import com.wafflestudio.snutt2.domain.model.LocalLecture
 import com.wafflestudio.snutt2.domain.model.SearchedLecture
+import com.wafflestudio.snutt2.domain.model.review.CourseId
+import com.wafflestudio.snutt2.domain.model.review.ReviewFeed
+import com.wafflestudio.snutt2.domain.model.review.ReviewId
 import com.wafflestudio.snutt2.feature.friend.FriendsRoute
 import com.wafflestudio.snutt2.feature.home.drawer.TimeTableRoute
 import com.wafflestudio.snutt2.feature.home.popups.Popup
-import com.wafflestudio.snutt2.feature.reviews.ReviewPage
-import com.wafflestudio.snutt2.feature.reviews.ReviewWebViewContainer
+import com.wafflestudio.snutt2.feature.review.ReviewRoute
 import com.wafflestudio.snutt2.feature.search.SearchRoute
 import com.wafflestudio.snutt2.feature.settings.SettingsRoute
 import com.wafflestudio.snutt2.logging.compose.PopupLoggingEffect
 import com.wafflestudio.snutt2.ui.components.compose.clicks
 import com.wafflestudio.snutt2.ui.theme.SNUTTColors
-import com.wafflestudio.snutt2.ui.theme.isDarkMode
 
 @Composable
 fun HomePageRoute(
@@ -64,18 +65,16 @@ fun HomePageRoute(
     onNavigateNetworkLog: () -> Unit,
     onNavigateTest: () -> Unit,
     onNavigateToReview: (SearchedLecture) -> Unit,
+    onNavigateReviewSearch: () -> Unit,
+    onNavigateReviewAll: (ReviewFeed) -> Unit,
+    onNavigateReviewMy: () -> Unit,
+    onNavigateReviewDetail: (CourseId) -> Unit,
+    onNavigateReviewWrite: (CourseId, CourseBook) -> Unit,
+    onNavigateReviewEdit: (CourseId, ReviewId) -> Unit,
+    onNavigateEmailVerification: () -> Unit,
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
-    val isDarkMode = isDarkMode()
-
-    // FIXME: 강의평 탭의 웹뷰를 미리 로딩하기 위해 상위에서 관리하고 있는데, 더 좋은 방법은 없을까?
-    val reviewWebViewContainer =
-        remember { ReviewWebViewContainer(context, viewModel.accessToken, isDarkMode) }
-    LaunchedEffect((uiState.currentTab as? HomeItem.Review)?.landingPage) {
-        reviewWebViewContainer.openPage((uiState.currentTab as? HomeItem.Review)?.landingPage)
-    }
 
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collect { event ->
@@ -100,7 +99,6 @@ fun HomePageRoute(
 
     HomePageNewScreen(
         uiState = uiState,
-        reviewWebViewContainer = reviewWebViewContainer,
         onTabSelected = viewModel::updateTab,
         onNavigateLectureDetail = viewModel::onNavigateLectureDetail,
         onNavigateAddLecture = onNavigateAddLecture,
@@ -127,6 +125,13 @@ fun HomePageRoute(
         onNavigateNetworkLog = onNavigateNetworkLog,
         onNavigateTest = onNavigateTest,
         onNavigateToReview = onNavigateToReview,
+        onNavigateReviewSearch = onNavigateReviewSearch,
+        onNavigateReviewAll = onNavigateReviewAll,
+        onNavigateReviewMy = onNavigateReviewMy,
+        onNavigateReviewDetail = onNavigateReviewDetail,
+        onNavigateReviewWrite = onNavigateReviewWrite,
+        onNavigateReviewEdit = onNavigateReviewEdit,
+        onNavigateEmailVerification = onNavigateEmailVerification,
         onPopupClickFewDays = viewModel::closePopupWithHiddenDays,
         onPopupClickClose = viewModel::closePopup,
         onPopupClickImage = viewModel::onPopupImageClick,
@@ -136,7 +141,6 @@ fun HomePageRoute(
 @Composable
 private fun HomePageNewScreen(
     uiState: HomePageUiState,
-    reviewWebViewContainer: ReviewWebViewContainer,
     onTabSelected: (HomeItem) -> Unit,
     onNavigateLectureDetail: (LocalLecture) -> Unit,
     onNavigateAddLecture: () -> Unit,
@@ -163,6 +167,13 @@ private fun HomePageNewScreen(
     onNavigateNetworkLog: () -> Unit,
     onNavigateTest: () -> Unit,
     onNavigateToReview: (SearchedLecture) -> Unit,
+    onNavigateReviewSearch: () -> Unit,
+    onNavigateReviewAll: (ReviewFeed) -> Unit,
+    onNavigateReviewMy: () -> Unit,
+    onNavigateReviewDetail: (CourseId) -> Unit,
+    onNavigateReviewWrite: (CourseId, CourseBook) -> Unit,
+    onNavigateReviewEdit: (CourseId, ReviewId) -> Unit,
+    onNavigateEmailVerification: () -> Unit,
     onPopupClickFewDays: () -> Unit,
     onPopupClickClose: () -> Unit,
     onPopupClickImage: () -> Unit,
@@ -212,13 +223,17 @@ private fun HomePageNewScreen(
             onNavigateToReview = onNavigateToReview,
         )
 
-        is HomeItem.Review -> {
-            ReviewPage(
-                bottomBar = bottomBar,
-                reviewWebViewContainer = reviewWebViewContainer,
-                onBack = { onTabSelected(HomeItem.Timetable) },
-            )
-        }
+        HomeItem.Review -> ReviewRoute(
+            bottomBar = bottomBar,
+            onNavigateSearch = onNavigateReviewSearch,
+            onNavigateAll = onNavigateReviewAll,
+            onNavigateMy = onNavigateReviewMy,
+            onNavigateDetail = onNavigateReviewDetail,
+            onNavigateWrite = onNavigateReviewWrite,
+            onNavigateEdit = onNavigateReviewEdit,
+            onNavigateOnboard = onNavigateOnboardAsOrigin,
+            onNavigateEmailVerification = onNavigateEmailVerification,
+        )
 
         HomeItem.Friends -> FriendsRoute(bottomBar = bottomBar)
 

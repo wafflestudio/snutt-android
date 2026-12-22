@@ -63,6 +63,8 @@ class FakeUserRepository : UserRepository {
     var postForceLogoutResult: Result<Unit> = Result.Success(Unit)
     var postForceLogoutCalled = false
         private set
+    var postForceLogoutCallCount = 0
+        private set
 
     var performLogoutResult: Result<Unit> = Result.Success(Unit)
     var performLogoutCalled = false
@@ -110,6 +112,7 @@ class FakeUserRepository : UserRepository {
     }
     override suspend fun postForceLogout(): Result<Unit> {
         postForceLogoutCalled = true
+        postForceLogoutCallCount++
         return postForceLogoutResult
     }
     override suspend fun getAccessToken(): Result<String> = TODO()

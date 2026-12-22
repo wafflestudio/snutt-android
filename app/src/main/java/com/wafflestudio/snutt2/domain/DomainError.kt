@@ -30,6 +30,8 @@ sealed interface ChangePasswordError : DomainError
 sealed interface LectureReminderError : DomainError
 sealed interface VacancyError : DomainError
 sealed interface AddLectureError : DomainError
+sealed interface WriteReviewError : DomainError
+sealed interface ReviewTargetError : DomainError
 
 data class LectureOverlap(override val displayTitle: String, override val displayMessage: String) : AddLectureError
 data class InvalidId(override val displayTitle: String, override val displayMessage: String) :
@@ -46,6 +48,17 @@ data class UsedEmail(override val displayTitle: String, override val displayMess
 data class WrongPassword(override val displayTitle: String, override val displayMessage: String) : ChangePasswordError
 data class PastSemester(override val displayTitle: String, override val displayMessage: String) : LectureReminderError
 data class DisabledFeature(override val displayTitle: String, override val displayMessage: String) : VacancyError
+
+/** 이미 강의평을 쓴 강좌×학기에 다시 쓰려 함. */
+data class DuplicateReview(override val displayTitle: String, override val displayMessage: String) : WriteReviewError
+
+/** 이메일 인증을 하지 않음. 최근 수강 강의 조회를 뺀 강의평 API 전부에서 날 수 있다. */
+data class EmailNotVerified(override val displayTitle: String, override val displayMessage: String) : DomainError
+
+/** 대상 강의평이 이미 삭제됨. */
+data class ReviewNotFound(override val displayTitle: String, override val displayMessage: String) :
+    WriteReviewError,
+    ReviewTargetError
 
 // 3. Local Errors (클라이언트에서 처리하는 에러)
 // 클라에서 발생하는 에러는 2가지뿐, 문자열을 하드코딩해 처리한다.

@@ -18,6 +18,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wafflestudio.snutt2.domain.model.BuiltInTheme
 import com.wafflestudio.snutt2.domain.model.LectureWithReminderOption
 import com.wafflestudio.snutt2.domain.model.SyllabusLecture
+import com.wafflestudio.snutt2.domain.model.review.CourseId
 import com.wafflestudio.snutt2.feature.lecturedetail.LectureDetail
 import com.wafflestudio.snutt2.logging.AnalyticsScreen
 import com.wafflestudio.snutt2.logging.DetailScreenReferrer
@@ -33,7 +34,7 @@ fun DeeplinkTimetableLectureDetailRoute(
     vm: DeeplinkTimetableLectureDetailViewModel = hiltViewModel(),
     onNavigateBack: () -> Unit,
     onNavigateHome: () -> Unit,
-    onNavigateToReview: (reviewId: String, lectureId: String) -> Unit,
+    onNavigateToReview: (courseId: CourseId, lectureId: String) -> Unit,
 ) {
     val context = LocalContext.current
     val uiState by vm.uiState.collectAsStateWithLifecycle()
@@ -122,8 +123,8 @@ fun DeeplinkTimetableLectureDetailRoute(
                     onAddSession = {},
                     onSyllabus = vm::openSyllabus,
                     onReview = {
-                        state.reviewInfo?.id?.let { reviewId ->
-                            onNavigateToReview(reviewId, loggingLectureId)
+                        state.reviewInfo?.courseId?.let { courseId ->
+                            onNavigateToReview(courseId, loggingLectureId)
                         }
                     },
                     onDelete = {},

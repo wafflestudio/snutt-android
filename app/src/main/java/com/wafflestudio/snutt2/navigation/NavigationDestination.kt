@@ -1,6 +1,7 @@
 package com.wafflestudio.snutt2.navigation
 
 import com.wafflestudio.snutt2.domain.model.LectureColor
+import com.wafflestudio.snutt2.domain.model.review.ReviewFeed
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -166,12 +167,41 @@ sealed interface NavigationDestination {
     @DeepLinkPath("theme_detail")
     data class ThemeDetail(val themeId: String = "", val theme: Int = -1) : NavigationDestination
 
+    /** 강의평 기능 밖에서 여는 바텀시트 강의평 상세. 바텀시트라 딥링크로 열 수 없다. */
     @Serializable
-    @DeepLinkPath("review")
     data class Review(
-        val reviewId: String,
+        /** 강의평 강좌 ID ([com.wafflestudio.snutt2.domain.model.review.CourseId]) */
+        val courseId: Long,
+        /** review_detail 노출 로그용 SNUTT 강의 ID */
         val lectureId: String = "",
+        /** review_detail 노출 로그용 [com.wafflestudio.snutt2.logging.DetailScreenReferrer.encode] 값 */
         val referrer: String = "",
+    ) : NavigationDestination
+
+    /** 강의평 기능 안에서 여는 전체 화면 강의평 상세. */
+    @Serializable
+    data class ReviewPage(val courseId: Long) : NavigationDestination
+
+    @Serializable
+    data object ReviewSearch : NavigationDestination
+
+    @Serializable
+    data class ReviewAll(
+        /** 처음 보여 줄 피드. 홈에서 고른 피드를 이어 간다. */
+        val feed: ReviewFeed = ReviewFeed.RECOMMENDED,
+    ) : NavigationDestination
+
+    @Serializable
+    data object ReviewMy : NavigationDestination
+
+    @Serializable
+    data class ReviewWrite(
+        val courseId: Long,
+        /** 수정할 강의평 ID. null 이면 새로 작성한다. */
+        val reviewId: Long? = null,
+        /** 새로 작성할 때 처음 선택해 둘 학기. 둘 다 있을 때만 쓰고, 수정할 때는 쓰지 않는다. */
+        val year: Long? = null,
+        val semester: Long? = null,
     ) : NavigationDestination
 
     @Serializable

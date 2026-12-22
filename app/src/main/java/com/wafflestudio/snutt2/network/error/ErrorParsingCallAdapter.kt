@@ -60,6 +60,15 @@ private class ErrorParsingCall<T>(
                 )
                 return ErrorParsedHttpException(body)
             } catch (_: Exception) {
+                // v1 에러 형식이 아니다. v2 형식인지 본다.
+            }
+            try {
+                val problem = serializer.deserialize<ProblemDetailDto>(
+                    errorBody,
+                    ProblemDetailDto::class.java,
+                )
+                return ProblemHttpException(response.code(), problem)
+            } catch (_: Exception) {
                 // 파싱 실패 시 HttpException 으로 fallback
             }
         }

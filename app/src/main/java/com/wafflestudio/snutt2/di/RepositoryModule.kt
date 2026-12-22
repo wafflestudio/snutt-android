@@ -20,6 +20,8 @@ import com.wafflestudio.snutt2.data.notifications.NotificationRepository
 import com.wafflestudio.snutt2.data.notifications.NotificationRepositoryImpl
 import com.wafflestudio.snutt2.data.popup.PopupRepository
 import com.wafflestudio.snutt2.data.popup.PopupRepositoryImpl
+import com.wafflestudio.snutt2.data.review.ReviewRepository
+import com.wafflestudio.snutt2.data.review.ReviewRepositoryImpl
 import com.wafflestudio.snutt2.data.semesterstatus.SemesterStatusRepository
 import com.wafflestudio.snutt2.data.semesterstatus.SemesterStatusRepositoryImpl
 import com.wafflestudio.snutt2.data.tabledisplay.TableDisplayRepository
@@ -93,4 +95,7 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindsLectureInfoRepository(impl: LectureInfoRepositoryImpl): LectureInfoRepository
+
+    @Binds
+    abstract fun bindsReviewRepository(impl: ReviewRepositoryImpl): ReviewRepository
 }

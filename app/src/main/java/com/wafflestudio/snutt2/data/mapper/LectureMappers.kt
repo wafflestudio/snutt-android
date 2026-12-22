@@ -12,6 +12,7 @@ import com.wafflestudio.snutt2.domain.model.LectureSyllabusInfo
 import com.wafflestudio.snutt2.domain.model.LocalLecture
 import com.wafflestudio.snutt2.domain.model.SearchedLecture
 import com.wafflestudio.snutt2.domain.model.SyllabusLecture
+import com.wafflestudio.snutt2.domain.model.review.CourseId
 import com.wafflestudio.snutt2.network.dto.openapi.BookmarkLectureDto
 import com.wafflestudio.snutt2.network.dto.openapi.ClassPlaceAndTimeDto
 import com.wafflestudio.snutt2.network.dto.openapi.ClassPlaceAndTimeLegacyDto
@@ -77,13 +78,13 @@ fun BookmarkLectureDto.toSearchedLecture(): SearchedLecture = SearchedLecture(
 )
 
 fun SnuttEvLectureSummaryDto.toDomain(): LectureReviewInfo = LectureReviewInfo(
-    id = evLectureId.toString(),
-    rating = avgRating,
+    courseId = CourseId(evLectureId),
+    rating = avgRating.takeIf { evaluationCount > 0 },
     reviewCount = evaluationCount.toInt(),
 )
 
 private fun SnuttEvLectureSummaryDto?.toLectureReviewInfo(): LectureReviewInfo = this?.toDomain()
-    ?: LectureReviewInfo(id = "", rating = null, reviewCount = 0)
+    ?: LectureReviewInfo(courseId = null, rating = null, reviewCount = 0)
 
 // endregion
 

@@ -62,6 +62,16 @@ object Naming {
         return method.lowercase() + encoded
     }
 
+    /**
+     * 요청 parameter enum 의 상수명. 값을 대문자로 바꾸고 `-` 를 `_` 로 바꾼다 (`latest` → `LATEST`).
+     * 서로 다른 값이 같은 상수명이 될 수 있으므로 호출부가 충돌을 검사한다.
+     */
+    fun parameterEnumConstant(value: String): String {
+        val constant = value.uppercase().replace('-', '_')
+        require(isValidEnumConstant(constant)) { "enum 상수명으로 쓸 수 없는 값: '$value'" }
+        return constant
+    }
+
     fun isValidEnumConstant(value: String): Boolean = identifier.matches(value) && value !in kotlinHardKeywords
 
     /** Kotlin 예약어이면 backtick 으로 감싼다. */
