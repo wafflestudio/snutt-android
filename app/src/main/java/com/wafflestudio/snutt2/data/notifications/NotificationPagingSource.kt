@@ -2,21 +2,21 @@ package com.wafflestudio.snutt2.data.notifications
 
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
-import com.wafflestudio.snutt2.network.api.SNUTTRestApi
-import com.wafflestudio.snutt2.network.dto.NotificationDto
+import com.wafflestudio.snutt2.network.api.openapi.SNUTTRestApi
+import com.wafflestudio.snutt2.network.dto.openapi.NotificationResponse
 import kotlinx.coroutines.CancellationException
 import javax.inject.Inject
 
 class NotificationPagingSource @Inject constructor(
     private val api: SNUTTRestApi,
-) : PagingSource<Int, NotificationDto>() {
+) : PagingSource<Int, NotificationResponse>() {
 
-    override suspend fun load(params: LoadParams<Int>): LoadResult<Int, NotificationDto> {
+    override suspend fun load(params: LoadParams<Int>): LoadResult<Int, NotificationResponse> {
         val offset = params.key ?: NOTIFICATION_STARTING_PAGE_INDEX
         return try {
-            val response = api._getNotification(
+            val response = api.get_v1_notification(
+                offset = offset.toLong(),
                 limit = params.loadSize,
-                offset = offset,
                 explicit = 1,
             )
             LoadResult.Page(
@@ -31,7 +31,7 @@ class NotificationPagingSource @Inject constructor(
         }
     }
 
-    override fun getRefreshKey(state: PagingState<Int, NotificationDto>): Int? = null
+    override fun getRefreshKey(state: PagingState<Int, NotificationResponse>): Int? = null
 
     companion object {
         const val NOTIFICATION_STARTING_PAGE_INDEX = 0

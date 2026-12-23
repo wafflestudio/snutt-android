@@ -3,6 +3,7 @@ package com.wafflestudio.snutt2.di
 import android.content.Context
 import com.squareup.moshi.Moshi
 import com.wafflestudio.snutt2.R
+import com.wafflestudio.snutt2.network.dto.openapi.addGeneratedEnumAdapters
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -13,6 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import javax.inject.Named
 import javax.inject.Singleton
+import kotlin.time.TimeSource
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -20,7 +22,7 @@ object ApplicationModule {
 
     @Provides
     @Singleton
-    fun provideMoshi(): Moshi = Moshi.Builder().build()
+    fun provideMoshi(): Moshi = Moshi.Builder().addGeneratedEnumAdapters().build()
 
     @Provides
     @Singleton
@@ -29,4 +31,7 @@ object ApplicationModule {
     @Provides
     @Named("AppScheme")
     fun provideAppScheme(@ApplicationContext context: Context): String = context.getString(R.string.scheme)
+
+    @Provides
+    fun provideTimeSource(): TimeSource = TimeSource.Monotonic
 }

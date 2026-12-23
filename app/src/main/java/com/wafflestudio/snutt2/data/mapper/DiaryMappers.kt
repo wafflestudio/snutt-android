@@ -8,11 +8,11 @@ import com.wafflestudio.snutt2.domain.model.diary.DiaryQuestionAnswer
 import com.wafflestudio.snutt2.domain.model.diary.DiarySummary
 import com.wafflestudio.snutt2.lib.Selectable
 import com.wafflestudio.snutt2.lib.getLocalDateTimeFromString
-import com.wafflestudio.snutt2.network.dto.DiaryDailyClassTypeDto
-import com.wafflestudio.snutt2.network.dto.DiaryQuestionDto
-import com.wafflestudio.snutt2.network.dto.DiaryShortQuestionReplyDto
-import com.wafflestudio.snutt2.network.dto.DiarySubmissionSummaryDto
-import com.wafflestudio.snutt2.network.dto.DiarySubmissionsOfYearSemesterDto
+import com.wafflestudio.snutt2.network.dto.openapi.DiaryDailyClassTypeDto
+import com.wafflestudio.snutt2.network.dto.openapi.DiaryQuestionDto
+import com.wafflestudio.snutt2.network.dto.openapi.DiaryShortQuestionReply
+import com.wafflestudio.snutt2.network.dto.openapi.DiarySubmissionSummaryDto
+import com.wafflestudio.snutt2.network.dto.openapi.DiarySubmissionsOfYearSemesterDto
 
 fun DiaryQuestionDto.toDomain(): DiaryQuestion = DiaryQuestion(
     id = id,
@@ -25,7 +25,7 @@ fun DiaryDailyClassTypeDto.toDomain(): DiaryDailyClassType = DiaryDailyClassType
     name = name,
 )
 
-fun DiaryShortQuestionReplyDto.toDomain(): DiaryQuestionAnswer = DiaryQuestionAnswer(
+fun DiaryShortQuestionReply.toDomain(): DiaryQuestionAnswer = DiaryQuestionAnswer(
     question = question,
     answer = answer,
 )

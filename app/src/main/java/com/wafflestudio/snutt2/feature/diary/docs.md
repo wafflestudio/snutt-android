@@ -350,8 +350,8 @@ InitialSelecting ──(완료 클릭)──→ Complete
 
 ### Network Layer
 
-- `lib/network/SNUTTRestApi.kt` - API 엔드포인트 정의
-- `lib/network/dto/` - 요청/응답 DTO
+- `network/api/openapi/SNUTTRestApi.kt` - API 엔드포인트 정의 (서버 스펙에서 생성)
+- `network/dto/openapi/` - 요청/응답 DTO (서버 스펙에서 생성)
 
 ### Domain Model
 
