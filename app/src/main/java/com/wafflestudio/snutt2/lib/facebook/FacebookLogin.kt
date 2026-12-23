@@ -19,6 +19,8 @@ suspend fun facebookLogin(
     return suspendCancellableCoroutine { continuation ->
         val callback = object : FacebookCallback<LoginResult> {
             override fun onSuccess(result: LoginResult) {
+                // 이전 로그인의 결과가 뒤늦게 함께 전달되면 두 번 호출될 수 있다.
+                if (!continuation.isActive) return
                 continuation.resume(result) { _, _, _ ->
                     loginManager.unregisterCallback(callbackManager)
                 }
