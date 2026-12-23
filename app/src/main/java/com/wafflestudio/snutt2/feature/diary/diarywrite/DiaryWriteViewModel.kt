@@ -167,7 +167,7 @@ class DiaryWriteViewModel @Inject constructor(
                             DiarySubmittedParameter(
                                 activityTypeIds = selectedDailyClassTypes.map { it.id },
                                 hasComment = state.commentText.isNotBlank(),
-                                                                referrer = referrer,
+                                referrer = referrer,
                             ),
                         ),
                     )
@@ -198,7 +198,7 @@ class DiaryWriteViewModel @Inject constructor(
                 AnalyticsEvent.DiaryWriteExit(
                     DiaryWriteExitParameter(
                         step = step,
-                                                referrer = referrer,
+                        referrer = referrer,
                     ),
                 ),
             )

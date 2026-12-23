@@ -23,8 +23,8 @@ class AnalyticsNameTest {
         AnalyticsEvent.AddToTimetable(AddToTimetableParameter("id", null, lectureAction)),
         AnalyticsEvent.AddToVacancy(AddToVacancyParameter("id", lectureAction)),
         AnalyticsEvent.DiaryFirstSectionDone,
-        AnalyticsEvent.DiarySubmitted(DiarySubmittedParameter(listOf("id"), false, 0, DiaryWriteReferrer.PUSH)),
-        AnalyticsEvent.DiaryWriteExit(DiaryWriteExitParameter(DiaryWriteExitParameter.Step.ACTIVITY, 0, DiaryWriteReferrer.PUSH)),
+        AnalyticsEvent.DiarySubmitted(DiarySubmittedParameter(listOf("id"), false, DiaryWriteReferrer.PUSH)),
+        AnalyticsEvent.DiaryWriteExit(DiaryWriteExitParameter(DiaryWriteExitParameter.Step.ACTIVITY, DiaryWriteReferrer.PUSH)),
         AnalyticsEvent.PushOpen(PushOpenParameter("id", "diary")),
         AnalyticsEvent.DiaryAfterSubmit(DiaryAfterSubmitParameter(DiaryAfterSubmitParameter.Action.NEXT)),
     )
