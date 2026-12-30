@@ -172,7 +172,7 @@ class FindPasswordViewModel @Inject constructor(
         val fullEmail = state.fullEmail
         viewModelScope.launch {
             savedStateHandle["fullEmail"] = fullEmail
-            userRepository.sendPwResetCodeToEmail(fullEmail)
+            userRepository.sendPwResetCodeToEmail(state.userId, fullEmail)
                 .onSuccess {
                     _uiState.update { UIState.VerifyCode(fullEmail) }
                 }
@@ -183,7 +183,8 @@ class FindPasswordViewModel @Inject constructor(
     fun resendVerifyCode() {
         val state = _uiState.value as? UIState.VerifyCode ?: return
         viewModelScope.launch {
-            userRepository.sendPwResetCodeToEmail(state.fullEmail)
+            val savedUserId = savedStateHandle["userId"] ?: ""
+            userRepository.sendPwResetCodeToEmail(savedUserId, state.fullEmail)
                 .onFailure { handleError(it) }
         }
     }

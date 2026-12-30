@@ -44,7 +44,7 @@ interface UserRepository {
 
     suspend fun checkEmailById(id: String): Result<String>
 
-    suspend fun sendPwResetCodeToEmail(email: String): Result<Unit>
+    suspend fun sendPwResetCodeToEmail(id: String, email: String): Result<Unit>
 
     suspend fun verifyPwResetCode(id: String, code: String): Result<Unit>
 

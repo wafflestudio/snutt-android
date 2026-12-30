@@ -126,7 +126,7 @@ class FindPasswordViewModelTest {
     // region sendFullEmailAndRequestCode
 
     @Test
-    fun `sendFullEmailAndRequestCode 호출 시 onEmailFieldChange 입력값으로 repository를 호출한다`() = runTest {
+    fun `sendFullEmailAndRequestCode 호출 시 앞 단계의 userId 와 onEmailFieldChange 입력값으로 repository를 호출한다`() = runTest {
         fakeUserRepository.checkEmailByIdResult = Result.Success("t***@snu.ac.kr")
         viewModel.onIdFieldChange("testuser")
         viewModel.checkEmailById()
@@ -135,7 +135,7 @@ class FindPasswordViewModelTest {
         viewModel.onEmailFieldChange("test@snu.ac.kr")
         viewModel.sendFullEmailAndRequestCode()
 
-        assertEquals("test@snu.ac.kr", fakeUserRepository.sendPwResetCodeToEmailCalledWith)
+        assertEquals("testuser" to "test@snu.ac.kr", fakeUserRepository.sendPwResetCodeToEmailCalledWith)
     }
 
     @Test
@@ -247,7 +247,7 @@ class FindPasswordViewModelTest {
     // region resendVerifyCode
 
     @Test
-    fun `resendVerifyCode 호출 시 같은 fullEmail 로 sendPwResetCodeToEmail 을 다시 호출한다`() = runTest {
+    fun `resendVerifyCode 호출 시 같은 userId 와 fullEmail 로 sendPwResetCodeToEmail 을 다시 호출한다`() = runTest {
         fakeUserRepository.checkEmailByIdResult = Result.Success("t***@snu.ac.kr")
         viewModel.onIdFieldChange("testuser")
         viewModel.checkEmailById()
@@ -257,7 +257,7 @@ class FindPasswordViewModelTest {
 
         viewModel.resendVerifyCode()
 
-        assertEquals("test@snu.ac.kr", fakeUserRepository.sendPwResetCodeToEmailCalledWith)
+        assertEquals("testuser" to "test@snu.ac.kr", fakeUserRepository.sendPwResetCodeToEmailCalledWith)
     }
 
     // endregion
