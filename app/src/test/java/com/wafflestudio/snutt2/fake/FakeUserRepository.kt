@@ -33,7 +33,7 @@ class FakeUserRepository : UserRepository {
         private set
 
     var sendPwResetCodeToEmailResult: Result<Unit> = Result.Success(Unit)
-    var sendPwResetCodeToEmailCalledWith: String? = null
+    var sendPwResetCodeToEmailCalledWith: Pair<String, String>? = null
         private set
 
     var verifyPwResetCodeResult: Result<Unit> = Result.Success(Unit)
@@ -126,8 +126,8 @@ class FakeUserRepository : UserRepository {
         checkEmailByIdCalledWith = id
         return checkEmailByIdResult
     }
-    override suspend fun sendPwResetCodeToEmail(email: String): Result<Unit> {
-        sendPwResetCodeToEmailCalledWith = email
+    override suspend fun sendPwResetCodeToEmail(id: String, email: String): Result<Unit> {
+        sendPwResetCodeToEmailCalledWith = id to email
         return sendPwResetCodeToEmailResult
     }
     override suspend fun verifyPwResetCode(id: String, code: String): Result<Unit> {

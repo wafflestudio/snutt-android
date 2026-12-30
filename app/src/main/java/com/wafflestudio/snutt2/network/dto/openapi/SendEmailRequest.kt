@@ -8,4 +8,5 @@ import com.squareup.moshi.JsonClass
 @JsonClass(generateAdapter = true)
 data class SendEmailRequest(
     val email: String,
+    val user_id: String? = null,
 )

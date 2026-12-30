@@ -204,8 +204,8 @@ class UserRepositoryImpl @Inject constructor(
         Result.Fail(e.toDomainError())
     }
 
-    override suspend fun sendPwResetCodeToEmail(email: String): Result<Unit> = try {
-        api.post_v1_auth_password_reset_email_send(SendEmailRequest(email = email))
+    override suspend fun sendPwResetCodeToEmail(id: String, email: String): Result<Unit> = try {
+        api.post_v1_auth_password_reset_email_send(SendEmailRequest(email = email, user_id = id))
         Result.Success(Unit)
     } catch (e: Exception) {
         Result.Fail(e.toDomainError())
